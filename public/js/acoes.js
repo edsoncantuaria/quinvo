@@ -1,7 +1,7 @@
 // Ações do pedido: cada uma chama a API e pede a tela de volta, já com a animação da junta.
 import { get, post } from './api.js';
 import { abrirGaveta } from './gaveta.js';
-import { estado } from './estado.js';
+import { estado, nomeDoAmbiente } from './estado.js';
 import { limparBusca } from './lista.js';
 import { linhasDoRecibo } from './recibo.js';
 import { baixarPdf } from './pdf.js';
@@ -71,10 +71,7 @@ export function criarAcoes(ctx) {
       }
     },
     gaveta: () =>
-      abrirGaveta(
-        SECOES_SEM_PEDIDO.includes(ctx.rota()[0]) ? null : pedido(),
-        estado.config.provider,
-      ),
+      abrirGaveta(SECOES_SEM_PEDIDO.includes(ctx.rota()[0]) ? null : pedido(), nomeDoAmbiente()),
     limpar: () => {
       limparBusca();
       ctx.atualizarLista();

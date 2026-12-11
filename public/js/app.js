@@ -6,7 +6,7 @@ import { JUNTA, dataHora, iniciais, relogio, segundosAte } from './format.js';
 import { desenharLista } from './lista.js';
 import { desenharPedido } from './pedido.js';
 import { recibo } from './recibo.js';
-import { estado, souCliente } from './estado.js';
+import { estado, nomeDoAmbiente, souCliente } from './estado.js';
 import * as telas from './telas.js';
 import { avisar, fecharFlutuantes, seguro } from './ui.js';
 
@@ -35,7 +35,8 @@ function desenharEu() {
 }
 
 function desenharSandbox() {
-  const ambiente = estado.config.provider === 'asaas' ? 'Sandbox do Asaas' : 'Provedor simulado';
+  const nome = nomeDoAmbiente();
+  const ambiente = nome[0].toUpperCase() + nome.slice(1);
   const fato = estado.ultimoEvento
     ? `Webhooks ativos · último evento ${dataHora(estado.ultimoEvento)}`
     : 'Webhooks ativos · nenhum evento ainda';

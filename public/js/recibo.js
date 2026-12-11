@@ -55,7 +55,7 @@ export function recibo(p, souCliente, prestador) {
     <section class="bloco metade metade--pede"><span class="estado estado--pago">Pago e concluído</span>
       <h2>Quem fez o quê</h2><dl class="dados"><dt>Quem pediu</dt><dd>${seguro(p.clientName)}</dd><dt>Quem fez</dt><dd>${seguro(prestador)}</dd><dt>Endereço do serviço</dt><dd>${seguro(p.address ?? p.neighborhood)}</dd><dt>Pagamento</dt><dd>${formaDe(p)}</dd><dt>Confirmado em</dt><dd>${pagoEm ?? '—'}</dd><dt>Concluído em</dt><dd>${dataHora(p.dates.completedAt)}</dd><dt>Avaliação do serviço</dt><dd>${avaliacao(p)}</dd></dl>
       ${formularioAvaliacao(p)}
-      <p class="suave">Recibo de demonstração, sem valor fiscal.</p>
+      <p class="suave">Comprovante da cobrança feita pelo Tandem. Não substitui nota fiscal de serviço.</p>
       <div class="acoes-metade"><a class="link" href="#/pedido/${p.id}">Histórico do pedido</a></div></section>
     <section class="bloco metade metade--faz"><span class="lado">Total pago</span><p class="valor">${dinheiro(p.amountCents)}</p>
       <dl class="dados"><dt>Repasse ao prestador</dt><dd>${dinheiro(p.split.providerCents)}</dd><dt>Taxa Tandem (10%)</dt><dd>${dinheiro(p.split.feeCents)}</dd></dl>
@@ -78,6 +78,6 @@ export function linhasDoRecibo(p, prestador) {
     `ID da transacao: ${idDaTransacao(p)}`,
     `Concluido em ${dataHora(p.dates.completedAt)}`,
     `${primeiro(p.clientName)} confirmou o servico.`,
-    'Recibo de demonstracao, sem valor fiscal.',
+    'Comprovante da cobranca feita pelo Tandem. Nao substitui nota fiscal de servico.',
   ];
 }

@@ -1,0 +1,32 @@
+.porta { width: min(960px, 100%); margin: 0 auto; padding: var(--e3) var(--e6) var(--e8); min-height: 100vh; display: flex; flex-direction: column; }
+.porta-topo { margin-bottom: auto; }
+.porta > :nth-child(2) { margin-top: var(--e6); }
+.porta > :last-child { margin-bottom: auto; }
+.porta h1 { font-size: var(--t49); }
+.porta h2 { font-size: var(--t25); margin-bottom: var(--e1); }
+.porta .junta { --eixo: 120px; }
+.porta .metade { padding-block: var(--e6); }
+.porta-titulo { margin-bottom: var(--e4); text-align: center; }
+.porta-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); margin-top: var(--e4); }
+.porta-solo { width: min(520px, 100%); margin-inline: auto; }
+.porta-solo h1 { margin-bottom: var(--e1); }
+.porta-ficha { width: min(560px, 100%); margin: var(--e6) auto 0; }
+.porta-falta { margin: var(--e4) auto 0; width: max-content; max-width: 100%; background: #fff; color: var(--falha); font-weight: 600; padding: 8px 24px; border-radius: var(--d); }
+.escolha { display: block; cursor: pointer; min-height: 200px; }
+.escolha input { width: 24px; height: 24px; accent-color: var(--tinta); margin-bottom: var(--e2); }
+.escolha strong { display: block; font-size: var(--t31); font-weight: 800; }
+.escolha span { color: var(--tinta-2); }
+.escolha:has(:checked) { background: var(--tinta); color: #fff; }
+.escolha:has(:checked) span { color: var(--sobre-campo-2); }
+.escolha:has(:checked) input { accent-color: var(--acao); }
+.escolha:has(:focus-visible) strong { text-decoration: underline; text-underline-offset: 8px; }
+.junta[data-junta='aberta'] .escolha.metade--faz { background: var(--recuo); }
+.junta[data-junta='aberta'] .escolha.metade--faz:has(:checked) { background: var(--tinta); }
+@media (max-width: 767px) {
+  .porta { padding: var(--e2) var(--e2) var(--e6); }
+  .porta h1 { font-size: var(--t31); }
+  .porta .junta { --eixo: 0px; }
+  .porta .metade--pede { padding-block: var(--e3) var(--e4); }
+  .porta .metade--faz { padding-block: 56px var(--e3); }
+  .escolha { min-height: 0; }
+}

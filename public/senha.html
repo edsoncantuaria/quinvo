@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B32C8">
+<title>Tandem · Recuperar senha</title>
+<meta name="description" content="Marketplace de serviços em que a cobrança Pix só nasce quando um prestador aceita.">
+<meta property="og:title" content="Tandem · Recuperar senha">
+<meta property="og:description" content="Marketplace de serviços em que a cobrança Pix só nasce quando um prestador aceita.">
+<meta property="og:image" content="img/og.png">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/rethink-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/porta.css">
+</head>
+<body>
+<main class="porta">
+<header class="porta-topo"><a class="marca" href="index.html"><img src="img/favicon.svg" alt="" width="40" height="40">Tandem</a></header>
+<div class="bloco porta-solo" data-passo="pedir"><h1>Recuperar a senha</h1><p class="suave">Recebo um link de uso único, válido por 30 minutos.</p>
+  <form data-form="pedir"><label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" data-regra="email"></label><div class="porta-acoes"><button type="submit" class="botao botao--acao">Enviar link</button><a class="link" href="entrar.html">Voltar</a></div></form></div>
+<div class="bloco porta-solo" data-passo="enviado" hidden><span class="estado estado--pago">Pedido recebido</span><h1 tabindex="-1">Confira o e-mail</h1><p>Se existir uma conta com esse endereço, o link chega em instantes.</p><div class="porta-acoes"><a class="botao botao--acao" href="entrar.html">Voltar para entrar</a></div></div>
+</main>
+<script type="module" src="js/porta.js"></script>
+</body>
+</html>

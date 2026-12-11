@@ -1,0 +1,14 @@
+/* Avaliação do serviço, na tela do recibo. Mesma gramática das formas de pagamento: faixa de opções com um lado redondo. */
+.avaliar { margin-top: var(--e3); }
+.avaliar fieldset { border: 0; }
+.avaliar legend { font-weight: 600; }
+.avaliar legend small { font-weight: 400; color: var(--tinta-2); }
+.estrelas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: var(--e1); }
+.estrelas label { position: relative; display: grid; place-items: center; min-height: 48px; background: var(--recuo); font-weight: 800; cursor: pointer; }
+.estrelas label:last-child { border-radius: var(--d); }
+.estrelas input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.estrelas label:hover { background: #DFE1F8; }
+.estrelas label:has(:checked) { background: var(--tinta); color: #fff; }
+.estrelas label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.duvida + .duvida { margin-top: var(--e2); }
+.duvidas form.duvida { margin-top: var(--e1); }

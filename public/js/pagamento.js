@@ -1,0 +1,67 @@
+// Como eu pago: Pix integral, metade agora ou cartão de 2 a 12x. O QR e o prazo vêm da cobrança do servidor.
+import { relogio, segundosAte } from './format.js';
+import { dinheiro, info, seguro } from './ui.js';
+
+const FORMAS = [
+  ['full', 'Pix integral'],
+  ['half', 'Metade agora'],
+  ['card', 'Cartão 2–12x'],
+];
+const AJUDA_FORMAS =
+  'Pix integral: pago tudo agora, de uma vez. Metade agora: pago metade por Pix já e a outra metade só quando eu confirmar o serviço. Cartão: o valor total em 2 a 12 parcelas, na fatura hospedada pelo Asaas.';
+const botao = (acao, texto, classe = '') =>
+  `<button type="button" class="botao ${classe}" data-acao="${acao}">${texto}</button>`;
+const httpSeguro = (url) => (/^https?:\/\//.test(url ?? '') ? seguro(url) : null);
+
+function imagemQr(cobranca) {
+  const demo = cobranca.kind === 'full' ? 'inteiro' : 'metade';
+  const origem = cobranca.qrImage?.startsWith('data:image/')
+    ? seguro(cobranca.qrImage)
+    : `img/qr-demo-${demo}.svg`;
+  const alt = cobranca.qrImage
+    ? 'QR do Pix para pagar este pedido'
+    : 'QR do Pix, de demonstração, sem valor de pagamento';
+  return `<img src="${origem}" width="144" height="144" alt="${alt}">`;
+}
+
+/** Pix aberto: QR, valor, prazo e copia-e-cola. `restante` > 0 mostra a divisão da metade. */
+export function pixAberto(cobranca, { nasce = false, total = 0 } = {}) {
+  const resto = total - cobranca.amountCents;
+  const partes =
+    cobranca.kind === 'first_half' && resto > 0
+      ? `<dl class="partes"><div><dt>Agora, por Pix</dt><dd>${dinheiro(cobranca.amountCents)}</dd></div><div><dt>Na conclusão</dt><dd>${dinheiro(resto)}</dd></div></dl>
+    <p class="suave">Pagamento parcial: o restante só é cobrado quando eu confirmar o serviço.</p>`
+      : '';
+  return `<div class="pix" ${nasce ? 'data-nasce' : ''}>${imagemQr(cobranca)}
+    <div><span class="suave">Pagar agora</span><div class="valor">${dinheiro(cobranca.amountCents)}</div>
+    <p class="prazo-curto">Vence em <span data-prazo="${cobranca.dueAt}">${relogio(segundosAte(cobranca.dueAt))}</span></p></div>
+    <div class="pix-codigo">${botao('copiar', 'Copiar código Pix', 'botao--acao botao--cheio')}<p class="copia"><span class="suave">Código copia e cola</span><code>${seguro(cobranca.pixPayload ?? '')}</code></p></div></div>${partes}`;
+}
+
+function cartao(pedido) {
+  const n = pedido.installments;
+  const opcoes = Array.from({ length: 11 }, (_, i) => i + 2)
+    .map(
+      (x) =>
+        `<option value="${x}" ${x === n ? 'selected' : ''}>${x}x de ${dinheiro(Math.round(pedido.amountCents / x))}${pedido.amountCents % x ? ' (aprox.)' : ''}</option>`,
+    )
+    .join('');
+  const fatura = httpSeguro(pedido.current?.invoiceUrl);
+  return `<label class="campo"><span>Em quantas parcelas eu pago</span><select data-parcelas>${opcoes}</select></label>
+    <p class="suave">Total de ${dinheiro(pedido.amountCents)} em ${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}. Os dados do cartão são digitados na fatura hospedada pelo Asaas; o Tandem não os vê.</p>
+    <div class="acoes-metade">${fatura ? `<a class="botao botao--acao" href="${fatura}" target="_blank" rel="noopener noreferrer">Abrir fatura do cartão</a>` : ''}</div>`;
+}
+
+export function cobranca(pedido, nasce) {
+  const opcoes = FORMAS.map(
+    ([v, t]) =>
+      `<label><input type="radio" name="forma" value="${v}" ${pedido.payMode === v ? 'checked' : ''}>${t}</label>`,
+  ).join('');
+  const meio =
+    pedido.payMode === 'card'
+      ? cartao(pedido)
+      : pedido.current
+        ? pixAberto(pedido.current, { nasce, total: pedido.amountCents })
+        : '';
+  return `<div class="formas-topo"><strong>Como eu pago</strong>${info('Sobre as formas de pagamento', AJUDA_FORMAS)}</div><fieldset class="formas"><legend class="oculto">Forma de pagamento</legend>${opcoes}</fieldset>${meio}`;
+}

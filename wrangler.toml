@@ -1,0 +1,34 @@
+name = "tandem"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Páginas estáticas. Tudo que começa em /api passa antes pelo Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "404-page"
+
+# Job de expiração e de liberação do repasse (a cada minuto).
+[triggers]
+crons = ["* * * * *"]
+
+# database_id abaixo é o placeholder do `wrangler dev --local`. O id real entra só no deploy
+# (wrangler d1 create tandem-db) — veja "Como faria o deploy" no README.
+[[d1_databases]]
+binding = "DB"
+database_name = "tandem-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+APP_URL = "http://127.0.0.1:8790"
+# "stub" usa o provedor de pagamento simulado; "asaas" chama o Asaas (precisa de ASAAS_API_KEY).
+PAYMENT_PROVIDER = "stub"
+ASAAS_API_BASE = "https://api-sandbox.asaas.com/v3"
+# Liga os botões do modo demonstração (simular pagamento, prazo e janela de 48 h). Nunca em produção.
+DEMO_MODE = "1"
+MAIL_FROM = "Tandem <nao-responda@tandem.exemplo>"
+SMTP_PORT = "587"
+SMTP_SECURITY = "starttls"

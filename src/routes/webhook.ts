@@ -11,14 +11,15 @@ export const webhookRoutes = new Hono<AppBindings>();
 webhookRoutes.post('/asaas', async (c) => {
   const deps = depsOf(c);
   try {
-    checkWebhookToken(c.env.ASAAS_WEBHOOK_TOKEN, c.req.header('asaas-access-token'));
+    await checkWebhookToken(c.env.ASAAS_WEBHOOK_TOKEN, c.req.header('asaas-access-token'));
   } catch (error) {
+    const status = error instanceof AppError ? error.status : 401;
     await logEvent(deps.db, {
       kind: 'webhook_rejected',
       orderId: null,
-      title: 'Chamada sem token válido',
+      title: status === 503 ? 'Webhook sem token configurado' : 'Chamada sem token válido',
       note: 'Recusada; nada alterado',
-      code: '401',
+      code: String(status),
     });
     throw error;
   }

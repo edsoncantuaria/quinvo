@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Env } from '../../src/env';
 import { AsaasPaymentProvider } from '../../src/payments/asaas';
+import { getPaymentProvider } from '../../src/payments';
 import { PaymentProviderError } from '../../src/payments/provider';
 import { StubPaymentProvider } from '../../src/payments/stub';
 import { buildMessage, sendViaSmtp } from '../../src/mail/smtp';
@@ -187,5 +189,40 @@ describe('cliente SMTP', () => {
     expect(raw).toContain(`Subject: =?UTF-8?B?${btoa('Redefinir a senha')}?=`);
     expect(raw).toContain('Content-Transfer-Encoding: base64');
     expect(raw).not.toContain('Olá');
+  });
+});
+
+describe('escolha do provedor por ambiente', () => {
+  const base = { APP_URL: 'https://tandem.exemplo' } as Env;
+
+  it('o padrão é o Asaas de produção; sem chave, erro claro', () => {
+    expect(() => getPaymentProvider(base)).toThrow('ASAAS_API_KEY');
+  });
+
+  it('chama a API de produção do Asaas, e só vai ao sandbox por URL explícita', async () => {
+    const calls = stubFetch([{ body: { id: 'cus_1' } }, { body: { id: 'cus_2' } }]);
+    const payer = { name: 'A', email: 'a@x.com', cpf: '52998224725', phone: '21988887777' };
+    await getPaymentProvider({ ...base, ASAAS_API_KEY: 'k' }).createCustomer(payer);
+    await getPaymentProvider({
+      ...base,
+      ASAAS_API_KEY: 'k',
+      ASAAS_API_BASE: 'https://api-sandbox.asaas.com/v3',
+    }).createCustomer(payer);
+    expect(calls.map((c) => c.url)).toEqual([
+      'https://api.asaas.com/v3/customers',
+      'https://api-sandbox.asaas.com/v3/customers',
+    ]);
+  });
+
+  it('o provedor simulado só existe com ALLOW_TEST_DOUBLES=1', () => {
+    const stub = { ...base, PAYMENT_PROVIDER: 'stub' };
+    expect(() => getPaymentProvider(stub)).toThrow('só é aceito em testes');
+    expect(getPaymentProvider({ ...stub, ALLOW_TEST_DOUBLES: '1' }).name).toBe('stub');
+  });
+
+  it('nome de provedor desconhecido não cai em silêncio no padrão', () => {
+    expect(() =>
+      getPaymentProvider({ ...base, PAYMENT_PROVIDER: 'x', ASAAS_API_KEY: 'k' }),
+    ).toThrow('não existe');
   });
 });

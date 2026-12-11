@@ -1,7 +1,7 @@
 import { eq, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { charges, orders } from '../db/schema';
-import { timingSafeEqual } from '../lib/crypto';
+import { sha256Hex, timingSafeEqual } from '../lib/crypto';
 import { AppError } from '../lib/http';
 import type { Deps } from './context';
 import { logEvent } from './events';
@@ -19,11 +19,17 @@ const payloadSchema = z.object({
 
 export type WebhookOutcome = 'processed' | 'duplicate' | 'late' | 'ignored';
 
-export function checkWebhookToken(
+/**
+ * O Asaas autentica o webhook com o token escolhido no painel, enviado em `asaas-access-token`.
+ * Comparar os SHA-256 dos dois valores mantém o tempo de resposta igual mesmo com tamanhos diferentes.
+ * Sem token configurado o webhook fica fechado: é erro de configuração (503), não de quem chama.
+ */
+export async function checkWebhookToken(
   expected: string | undefined,
   received: string | undefined,
-): void {
-  if (!expected || !received || !timingSafeEqual(expected, received))
+): Promise<void> {
+  if (!expected) throw new AppError(503, 'ASAAS_WEBHOOK_TOKEN não está configurado.');
+  if (!received || !timingSafeEqual(await sha256Hex(expected), await sha256Hex(received)))
     throw new AppError(401, 'Token do webhook inválido.');
 }
 

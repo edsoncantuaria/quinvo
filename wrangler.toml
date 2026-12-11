@@ -14,21 +14,17 @@ not_found_handling = "404-page"
 [triggers]
 crons = ["* * * * *"]
 
-# database_id abaixo é o placeholder do `wrangler dev --local`. O id real entra só no deploy
-# (wrangler d1 create tandem-db) — veja "Como faria o deploy" no README.
+# O D1 de produção é criado com `wrangler d1 create tandem-db`; cole o id impresso em `database_id`
+# (passo a passo no README). Sem `database_id`, `wrangler dev --local` e os testes usam um D1 local.
 [[d1_databases]]
 binding = "DB"
 database_name = "tandem-db"
-database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
+# Padrões de produção. Você configura APP_URL (URL pública, https), MAIL_FROM e os segredos
+# ASAAS_API_KEY, ASAAS_WEBHOOK_TOKEN, SMTP_HOST, SMTP_USER e SMTP_PASSWORD: veja o README.
 [vars]
-APP_URL = "http://127.0.0.1:18795"
-# "stub" usa o provedor de pagamento simulado; "asaas" chama o Asaas (precisa de ASAAS_API_KEY).
-PAYMENT_PROVIDER = "stub"
-ASAAS_API_BASE = "https://api-sandbox.asaas.com/v3"
-# Liga os botões do modo demonstração (simular pagamento, prazo e janela de 48 h). Nunca em produção.
-DEMO_MODE = "1"
-MAIL_FROM = "Tandem <nao-responda@tandem.exemplo>"
+PAYMENT_PROVIDER = "asaas"
+ASAAS_API_BASE = "https://api.asaas.com/v3"
 SMTP_PORT = "587"
 SMTP_SECURITY = "starttls"

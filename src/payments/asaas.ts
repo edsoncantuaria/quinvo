@@ -8,7 +8,7 @@ interface AsaasError {
 
 const reais = (cents: number): number => Number((cents / 100).toFixed(2));
 
-/** Cliente da API v3 do Asaas (sandbox por padrão). Autentica com o cabeçalho access_token. */
+/** Cliente da API v3 do Asaas (a URL vem da configuração). Autentica com o cabeçalho access_token. */
 export class AsaasPaymentProvider implements PaymentProvider {
   readonly name = 'asaas' as const;
 

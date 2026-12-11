@@ -3,6 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 18796;
 const VARS = [
   `APP_URL:http://127.0.0.1:${PORT}`,
+  'PAYMENT_PROVIDER:stub',
+  'ALLOW_TEST_DOUBLES:1',
+  'DEMO_MODE:1',
+  'MAIL_FROM:teste@tandem.invalid',
   'ASAAS_WEBHOOK_TOKEN:e2e-webhook-token',
   'RATE_LIMIT_MULTIPLIER:50',
   'SMTP_HOST:127.0.0.1',

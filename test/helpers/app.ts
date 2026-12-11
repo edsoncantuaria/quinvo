@@ -45,6 +45,7 @@ export async function createTestApp(overrides: Partial<Env> = {}): Promise<TestA
     ASSETS: { fetch: async () => new Response('asset') },
     APP_URL: 'http://localhost:18795',
     PAYMENT_PROVIDER: 'stub',
+    ALLOW_TEST_DOUBLES: '1',
     DEMO_MODE: '1',
     ASAAS_WEBHOOK_TOKEN: 'token-do-teste',
     MAIL_FROM: 'Tandem <teste@tandem.exemplo>',

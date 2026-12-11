@@ -89,6 +89,12 @@ const servidor = spawn(
     `APP_URL:${BASE}`,
     '--var',
     'RATE_LIMIT_MULTIPLIER:50',
+    '--var',
+    'PAYMENT_PROVIDER:stub',
+    '--var',
+    'ALLOW_TEST_DOUBLES:1',
+    '--var',
+    'DEMO_MODE:1',
   ],
   { stdio: 'ignore', detached: true },
 );

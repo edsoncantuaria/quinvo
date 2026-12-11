@@ -2,6 +2,8 @@
 # Só os NOMES e o que cada um faz; veja a tabela "Configuração" no README.
 APP_URL=
 MAIL_FROM=
+# Opcional: e-mail de atendimento mostrado nos pedidos e recibos.
+SUPPORT_EMAIL=
 ASAAS_API_KEY=
 # Mesmo valor do "Token de autenticação" do webhook no Asaas (chega em asaas-access-token).
 ASAAS_WEBHOOK_TOKEN=

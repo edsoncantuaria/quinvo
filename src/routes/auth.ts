@@ -110,14 +110,15 @@ auth.post('/reset', async (c) => {
   return c.json({ ok: true });
 });
 
-/** Quem sou eu e como o ambiente está configurado (provedor de pagamento, sandbox e modo demonstração). */
+/** Quem sou eu e como o ambiente está configurado (pagamento, modo de teste e suporte). */
 auth.get('/me', requireUser, (c) =>
   c.json({
     user: publicUser(c.get('user')),
     config: {
       provider: c.env.PAYMENT_PROVIDER === 'stub' ? 'stub' : 'asaas',
-      sandbox: (c.env.ASAAS_API_BASE ?? '').includes('sandbox'),
+      testEnv: (c.env.ASAAS_API_BASE ?? '').includes('sandbox'),
       demo: c.env.DEMO_MODE === '1',
+      supportEmail: c.env.SUPPORT_EMAIL?.trim() || null,
     },
   }),
 );

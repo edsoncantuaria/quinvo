@@ -15,7 +15,7 @@ const palco = document.querySelector('.palco');
 const busca = document.querySelector('#busca');
 const eu = document.querySelector('.eu');
 const novoPedido = document.querySelector('#novo-pedido');
-const sandbox = document.querySelector('.sandbox');
+const faixa = document.querySelector('.ambiente');
 const SONDAGEM_MS = 3000;
 const TERMINAIS = ['completed', 'expired', 'cancelled'];
 
@@ -34,13 +34,13 @@ function desenharEu() {
     <div><strong>${seguro(estado.eu.name)}</strong><span>Entrei como <b>${papel}</b></span></div>`;
 }
 
-function desenharSandbox() {
+function desenharAmbiente() {
   const nome = nomeDoAmbiente();
   const ambiente = nome[0].toUpperCase() + nome.slice(1);
   const fato = estado.ultimoEvento
     ? `Webhooks ativos · último evento ${dataHora(estado.ultimoEvento)}`
     : 'Webhooks ativos · nenhum evento ainda';
-  sandbox.innerHTML = `<span class="sandbox-modo"><i aria-hidden="true"></i>${ambiente}</span><span class="sandbox-fato">${fato}</span><button type="button" class="link" data-acao="gaveta">Eventos<span class="oculto"> de pagamento</span></button>`;
+  faixa.innerHTML = `<span class="ambiente-modo"><i aria-hidden="true"></i>${ambiente}</span><span class="ambiente-fato">${fato}</span><button type="button" class="link" data-acao="gaveta">Eventos<span class="oculto"> de pagamento</span></button>`;
 }
 
 async function atualizarLista() {
@@ -49,7 +49,7 @@ async function atualizarLista() {
   estado.pedidos = orders;
   estado.ultimoEvento = events[0]?.at ?? null;
   desenharLista();
-  desenharSandbox();
+  desenharAmbiente();
 }
 
 const vazio =

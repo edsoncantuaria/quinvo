@@ -136,3 +136,19 @@ describe('modo demonstração', () => {
     }
   });
 });
+
+describe('configuração entregue ao front', () => {
+  it.each([
+    [undefined, null],
+    ['  ', null],
+    ['atendimento@exemplo.com', 'atendimento@exemplo.com'],
+  ])('SUPPORT_EMAIL %j vira %j', async (value, expected) => {
+    const app = await createTestApp({ SUPPORT_EMAIL: value });
+    try {
+      const { client } = await acceptedOrder(app);
+      expect((await client.call('GET', '/api/auth/me')).json.config.supportEmail).toBe(expected);
+    } finally {
+      await app.close();
+    }
+  });
+});

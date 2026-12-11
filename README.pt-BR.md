@@ -52,7 +52,7 @@ npm run seed:demo      # opcional: imprime as contas de demonstração no termin
 npm run dev:demo
 ```
 
-Abra http://127.0.0.1:18795. O `dev:demo` define `PAYMENT_PROVIDER=stub`, `ALLOW_TEST_DOUBLES=1` e `DEMO_MODE=1`; o `npm run dev` sobe a configuração real e lê o `.dev.vars`. No modo demonstração, o painel de um pedido simula o que o Asaas e o relógio fariam (pagamento recebido, prazo vencido, 48 h sem disputa).
+Abra http://127.0.0.1:18795. O `dev:demo` define `PAYMENT_PROVIDER=stub`, `ALLOW_TEST_DOUBLES=1` e `DEMO_MODE=1`; o `npm run dev` sobe a configuração real e lê o `.dev.vars`. Com `DEMO_MODE=1`, o painel de um pedido simula o que o Asaas e o relógio fariam (pagamento recebido, prazo vencido, 48 h sem disputa).
 
 ## O que valida
 
@@ -101,6 +101,7 @@ Copie `.dev.vars.example` para `.dev.vars` nas execuções locais; em produção
 | `ASAAS_WEBHOOK_TOKEN`                                                   | segredo       | nenhum (obrigatória)             | Você escolhe (`openssl rand -hex 32`) e cola o mesmo valor no "token de autenticação" do webhook no Asaas. Sem ele o webhook responde 503.                               |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | segredo / var | porta `587`, `starttls`          | Do seu provedor de e-mail (`SMTP_SECURITY`: `starttls`, ou `tls` na 465). Sem `SMTP_HOST` e `MAIL_FROM` a recuperação de senha responde 503 em vez de fingir que enviou. |
 | `MAIL_FROM`                                                             | var           | nenhum (obrigatória para e-mail) | Remetente, por exemplo `Tandem <nao-responda@seu-dominio>`.                                                                                                              |
+| `SUPPORT_EMAIL`                                                         | var           | nenhum (opcional)                | E-mail de atendimento nos pedidos e recibos. Vazio, o link de suporte não aparece.                                                                                       |
 | `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var           | vazias                           | Só testes e demonstração local. Nunca em produção.                                                                                                                       |
 
 ## Deploy

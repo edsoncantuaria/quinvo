@@ -23,7 +23,7 @@ export class StubPaymentProvider implements PaymentProvider {
         externalId,
         pixPayload: null,
         qrImage: null,
-        invoiceUrl: `${this.appUrl}/fatura-demo.html?pay=${externalId}`,
+        invoiceUrl: `${this.appUrl}/app.html#/pedido/${request.orderId}`,
       };
     }
     return {

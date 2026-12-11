@@ -1,4 +1,5 @@
 // Como eu pago: Pix integral, metade agora ou cartão de 2 a 12x. O QR e o prazo vêm da cobrança do servidor.
+import { estado } from './estado.js';
 import { relogio, segundosAte } from './format.js';
 import { dinheiro, info, seguro } from './ui.js';
 
@@ -13,15 +14,14 @@ const botao = (acao, texto, classe = '') =>
   `<button type="button" class="botao ${classe}" data-acao="${acao}">${texto}</button>`;
 const httpSeguro = (url) => (/^https?:\/\//.test(url ?? '') ? seguro(url) : null);
 
+/** QR do provedor. Sem ele, só o código copia e cola; a ilustração aparece apenas no modo de teste. */
 function imagemQr(cobranca) {
-  const demo = cobranca.kind === 'full' ? 'inteiro' : 'metade';
-  const origem = cobranca.qrImage?.startsWith('data:image/')
-    ? seguro(cobranca.qrImage)
-    : `img/qr-demo-${demo}.svg`;
-  const alt = cobranca.qrImage
-    ? 'QR do Pix para pagar este pedido'
-    : 'QR do Pix, de demonstração, sem valor de pagamento';
-  return `<img src="${origem}" width="144" height="144" alt="${alt}">`;
+  const img = (origem, alt) => `<img src="${origem}" width="144" height="144" alt="${alt}">`;
+  if (cobranca.qrImage?.startsWith('data:image/'))
+    return img(seguro(cobranca.qrImage), 'QR do Pix para pagar este pedido');
+  if (estado.config.provider !== 'stub') return '';
+  const metade = cobranca.kind === 'full' ? 'inteiro' : 'metade';
+  return img(`img/qr-demo-${metade}.svg`, 'QR de teste, sem valor de pagamento');
 }
 
 /** Pix aberto: QR, valor, prazo e copia-e-cola. `restante` > 0 mostra a divisão da metade. */
@@ -32,7 +32,8 @@ export function pixAberto(cobranca, { nasce = false, total = 0 } = {}) {
       ? `<dl class="partes"><div><dt>Agora, por Pix</dt><dd>${dinheiro(cobranca.amountCents)}</dd></div><div><dt>Na conclusão</dt><dd>${dinheiro(resto)}</dd></div></dl>
     <p class="suave">Pagamento parcial: o restante só é cobrado quando eu confirmar o serviço.</p>`
       : '';
-  return `<div class="pix" ${nasce ? 'data-nasce' : ''}>${imagemQr(cobranca)}
+  const qr = imagemQr(cobranca);
+  return `<div class="pix ${qr ? '' : 'pix--sem-qr'}" ${nasce ? 'data-nasce' : ''}>${qr}
     <div><span class="suave">Pagar agora</span><div class="valor">${dinheiro(cobranca.amountCents)}</div>
     <p class="prazo-curto">Vence em <span data-prazo="${cobranca.dueAt}">${relogio(segundosAte(cobranca.dueAt))}</span></p></div>
     <div class="pix-codigo">${botao('copiar', 'Copiar código Pix', 'botao--acao botao--cheio')}<p class="copia"><span class="suave">Código copia e cola</span><code>${seguro(cobranca.pixPayload ?? '')}</code></p></div></div>${partes}`;

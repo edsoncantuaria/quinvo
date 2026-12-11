@@ -15,6 +15,8 @@ export interface Env {
   /** Multiplica os limites de tentativas. Só para testes de ponta a ponta. */
   RATE_LIMIT_MULTIPLIER?: string;
   MAIL_FROM?: string;
+  /** E-mail de atendimento. Vazio: a interface não mostra o link de suporte. */
+  SUPPORT_EMAIL?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
   /** "starttls", "tls" (porta 465) ou "none" (só para testes locais). */

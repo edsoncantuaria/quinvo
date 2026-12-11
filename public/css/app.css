@@ -1,10 +1,10 @@
 /* O app usa o mesmo campo ultramar chapado da landing; os blocos brancos carregam o conteúdo. */
 body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
-.sandbox { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); min-height: 44px; padding: 0 var(--e4); background: var(--campo-fundo); font-size: var(--t14); border-bottom: 2px solid rgb(255 255 255 / .16); }
-.sandbox-modo { display: inline-flex; align-items: center; gap: var(--e1); font-weight: 800; }
-.sandbox-modo i { width: 12px; height: 12px; border-radius: 0 12px 12px 0; background: var(--espera-claro); }
-.sandbox-fato { color: var(--sobre-campo-2); }
-.sandbox .link { margin-left: auto; min-height: 44px; font-size: var(--t14); }
+.ambiente { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); min-height: 44px; padding: 0 var(--e4); background: var(--campo-fundo); font-size: var(--t14); border-bottom: 2px solid rgb(255 255 255 / .16); }
+.ambiente-modo { display: inline-flex; align-items: center; gap: var(--e1); font-weight: 800; }
+.ambiente-modo i { width: 12px; height: 12px; border-radius: 0 12px 12px 0; background: var(--espera-claro); }
+.ambiente-fato { color: var(--sobre-campo-2); }
+.ambiente .link { margin-left: auto; min-height: 44px; font-size: var(--t14); }
 .app { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--e4); height: calc(100vh - 44px); height: calc(100dvh - 44px); padding: var(--e2) var(--e4); }
 .lateral { display: flex; flex-direction: column; min-height: 0; gap: var(--e2); }
 .lateral-topo { display: flex; justify-content: space-between; align-items: center; gap: var(--e2); }
@@ -116,7 +116,7 @@ body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
 .junta--recibo .metade { min-height: 360px; }
 .separador { display: none; }
 .junta--recibo .dados + p { margin-top: var(--e2); }
-@media print { .sandbox, .rastro, .lateral, .barra, .cabeca, .acoes-metade { display: none !important; } .app { display: block; height: auto; } }
+@media print { .ambiente, .rastro, .lateral, .barra, .cabeca, .acoes-metade { display: none !important; } .app { display: block; height: auto; } }
 
 .vazio { padding: var(--e3) 0; }
 .vazio p { margin: var(--e1) 0 var(--e3); color: var(--tinta-2); }
@@ -130,7 +130,7 @@ body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
 
 @media (min-width: 768px) and (max-width: 1179px) {
   .app { grid-template-columns: 264px minmax(0, 1fr); gap: var(--e2); padding: var(--e3) var(--e2); }
-  .sandbox { padding-inline: var(--e2); }
+  .ambiente { padding-inline: var(--e2); }
   .rastro-grade, .rastro-grade--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rastro { margin-inline: var(--e2); }
   .lateral-topo { flex-direction: column; align-items: flex-start; }
@@ -147,8 +147,8 @@ body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
 }
 
 @media (max-width: 767px) {
-  .sandbox { padding: 0 var(--e2); gap: 0 var(--e2); }
-  .sandbox-fato { display: none; }
+  .ambiente { padding: 0 var(--e2); gap: 0 var(--e2); }
+  .ambiente-fato { display: none; }
   .app { display: block; height: auto; min-height: 100vh; padding: var(--e2) var(--e2) 144px; }
   .junta { --fresta: 8px; }
   .junta .metade--pede { border-radius: var(--raio); }
@@ -217,6 +217,7 @@ body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
 .pix { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: var(--e2) var(--e3); align-items: center; margin-top: var(--e3); }
 .pix img { width: 144px; height: 144px; }
 .pix-codigo { grid-column: 1 / -1; }
+.pix.pix--sem-qr { grid-template-columns: minmax(0, 1fr); }
 .pix .valor { margin-bottom: var(--e1); }
 .copia { display: grid; gap: 4px; margin-top: var(--e2); padding: var(--e1) var(--e2); background: var(--recuo); border-radius: 8px; font-size: var(--t14); }
 .copia code { font: inherit; font-weight: 600; color: var(--tinta); overflow-wrap: anywhere; user-select: all; }
@@ -230,7 +231,7 @@ body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
 .dados--reputacao { margin-top: var(--e2); }
 .formas ~ .campo select { max-width: 100%; }
 
-/* Ferramentas de demonstração: painel tracejado e rotulado, nunca solto no rodapé. */
+/* Ferramentas do modo de teste: painel tracejado e rotulado, nunca solto no rodapé. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3); margin: var(--e3) var(--e3) 0; padding: var(--e2) var(--e3); border: 2px dashed color-mix(in srgb, currentColor 55%, transparent); border-radius: var(--raio); font-size: var(--t14); }
 .demo strong { display: block; }
 .demo p { color: inherit; opacity: .85; max-width: 46ch; }

@@ -1,7 +1,7 @@
 // Estado da tela: quem sou eu, a lista, o pedido aberto e os filtros.
 export const estado = {
   eu: null,
-  config: { provider: 'asaas', sandbox: false, demo: false },
+  config: { provider: 'asaas', testEnv: false, demo: false, supportEmail: null },
   pedidos: [],
   filtro: 'todos',
   termo: '',
@@ -13,9 +13,17 @@ export const estado = {
 /** Onde as cobranças acontecem, para o rodapé da lista e para a gaveta de detalhes. */
 export const nomeDoAmbiente = () =>
   estado.config.provider === 'stub'
-    ? 'provedor simulado'
-    : estado.config.sandbox
-      ? 'sandbox do Asaas'
+    ? 'ambiente de testes'
+    : estado.config.testEnv
+      ? 'Asaas (ambiente de testes)'
       : 'Asaas';
 
 export const souCliente = () => estado.eu.role === 'cliente';
+
+/** Link de e-mail para o suporte; null quando SUPPORT_EMAIL não está configurado. */
+export const linkDoSuporte = (pedidoId) => {
+  const { supportEmail } = estado.config;
+  if (!supportEmail) return null;
+  const destino = encodeURIComponent(supportEmail).replaceAll('%40', '@');
+  return `mailto:${destino}?subject=${encodeURIComponent(`Pedido ${pedidoId}`)}`;
+};

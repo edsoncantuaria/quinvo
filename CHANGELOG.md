@@ -10,7 +10,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - O provedor simulado só é aceito com `ALLOW_TEST_DOUBLES=1` (testes e `npm run dev:demo`); `DEMO_MODE` vem desligado.
 - Recuperação de senha: se o SMTP não estiver configurado ou recusar o envio, a resposta é 503 com mensagem clara, nunca "ok".
 - Webhook do Asaas: comparação do token por SHA-256 (tempo constante, mesmo com tamanhos diferentes); sem `ASAAS_WEBHOOK_TOKEN` configurado responde 503.
-- Recibo (tela e PDF) e landing sem textos de demonstração; o rótulo do ambiente mostra "Asaas" ou "Sandbox do Asaas" conforme a URL.
+- Recibo (tela e PDF) e landing sem textos de demonstração; o rótulo do ambiente mostra "Asaas" ou "Asaas (ambiente de testes)" conforme a URL.
+- Landing, rótulos e painel do modo de teste com texto comercial; a ilustração de QR só aparece no modo de teste.
+- A página de fatura simulada foi removida: no modo de teste, o link da fatura volta ao pedido.
+- "Falar com o suporte" usa `SUPPORT_EMAIL` e fica oculto quando a variável está vazia.
 - `wrangler.toml` sem `database_id` inventado: o id vem de `wrangler d1 create` (README). `APP_URL` e `MAIL_FROM` passam a ser configuração obrigatória.
 - README EN/pt-BR com tabela de variáveis e deploy; sem credencial de demonstração.
 

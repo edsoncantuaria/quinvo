@@ -72,6 +72,7 @@ Copy `.dev.vars.example` to `.dev.vars` for local runs; in production use `wrang
 | `ASAAS_WEBHOOK_TOKEN`                                                   | secret       | none (required)            | You choose it (`openssl rand -hex 32`) and paste the same value in the Asaas webhook "authentication token". Without it the webhook answers 503.                        |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | secret / var | port `587`, `starttls`     | From your email provider (`SMTP_SECURITY`: `starttls`, `tls` for 465). Without `SMTP_HOST` and `MAIL_FROM` password recovery answers 503 instead of pretending to send. |
 | `MAIL_FROM`                                                             | var          | none (required for email)  | Sender, for example `Tandem <no-reply@your-domain>`.                                                                                                                    |
+| `SUPPORT_EMAIL`                                                         | var          | none (optional)            | Support address shown on orders and receipts. When empty, the support link is hidden.                                                                                   |
 | `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var          | unset                      | Test and local-demo only. Never set in production.                                                                                                                      |
 
 ## Deploy

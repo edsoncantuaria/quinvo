@@ -9,7 +9,6 @@ const PUBLICAS = [
   '/cadastro.html',
   '/senha.html',
   '/redefinir.html?token=x',
-  '/fatura-demo.html',
   '/pagina-que-nao-existe',
 ];
 const DO_CLIENTE = [
@@ -159,6 +158,28 @@ test('nomes longos não quebram a lista nem o detalhe', async ({ browser, page }
   await cliente.page.waitForSelector('.palco h1');
   await auditar(cliente.page, 'nome longo', erros, externas);
   await cliente.context.close();
+});
+
+test('o link de suporte só existe quando há e-mail configurado', async ({ page }) => {
+  await entrarComo(page, 'marina@exemplo.com');
+  const link = page.locator('a[href^="mailto:"]');
+  for (const rota of ['pedido/1031', 'recibo/1018']) {
+    await page.goto(`/app.html#/${rota}`);
+    await page.getByText('Opções', { exact: true }).waitFor();
+    await expect(link).toHaveCount(0);
+  }
+  await page.route('**/api/auth/me', async (route) => {
+    const resposta = await route.fetch();
+    const corpo = await resposta.json();
+    corpo.config.supportEmail = 'atendimento@exemplo.com';
+    await route.fulfill({ response: resposta, json: corpo });
+  });
+  await page.reload();
+  await page.getByText('Opções', { exact: true }).click();
+  await expect(link).toHaveAttribute(
+    'href',
+    'mailto:atendimento@exemplo.com?subject=Pedido%201018',
+  );
 });
 
 test.describe('movimento reduzido', () => {

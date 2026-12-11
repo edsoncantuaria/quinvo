@@ -1,6 +1,7 @@
 // O pedido aberto: metade de quem pede, metade de quem faz.
 import { JUNTA, ROTULOS, dataHora, quando, primeiro, relogio, segundosAte } from './format.js';
 import { canalDuvidas, historicoDoCliente, reputacao } from './duvidas.js';
+import { linkDoSuporte } from './estado.js';
 import { cobranca, pixAberto } from './pagamento.js';
 import { rastro } from './rastro.js';
 import { dinheiro, info, menuOpcoes, seguro } from './ui.js';
@@ -122,8 +123,8 @@ const FAZ = {
   cancelled: () => '<h2>Pedido cancelado</h2><p>Nenhuma cobrança ficou aberta.</p>',
 };
 
-/** Ferramentas de teste do modo demonstração, em painel próprio e rotulado: não fazem parte do produto. */
-function demonstracao(p, demo) {
+/** Ferramentas do modo de teste (DEMO_MODE=1), em painel próprio e rotulado. */
+function ferramentasDeTeste(p, demo) {
   if (!demo) return '';
   const acoes = [];
   if (p.current) acoes.push(['simular-pagamento', 'Simular pagamento recebido']);
@@ -131,7 +132,7 @@ function demonstracao(p, demo) {
   if (p.state === 'confirmed' && p.dates.markedDoneAt && !p.dates.disputedAt)
     acoes.push(['simular-janela', 'Simular 48 h sem disputa']);
   if (!acoes.length) return '';
-  return `<aside class="demo" aria-label="Ferramentas de demonstração"><div><strong>Modo demonstração</strong><p>Simula o que o Asaas e o relógio fariam sozinhos. Não existe no produto real.</p></div>
+  return `<aside class="demo" aria-label="Ferramentas de teste"><div><strong>Modo de teste</strong><p>Reproduz o aviso de pagamento do Asaas e a passagem dos prazos.</p></div>
     <div class="demo-acoes">${acoes.map(([acao, texto]) => botao(acao, texto, 'botao--curto')).join('')}</div></aside>`;
 }
 
@@ -139,13 +140,9 @@ function opcoesDe(p) {
   const itens = [];
   if (p.can.cancel) itens.push({ acao: 'cancelar', texto: 'Cancelar pedido', perigo: true });
   if (p.can.decline) itens.push({ acao: 'recusar', texto: 'Recusar pedido', perigo: true });
-  itens.push(
-    { acao: 'gaveta', texto: 'Detalhes técnicos' },
-    {
-      href: `mailto:suporte@tandem.exemplo?subject=${encodeURIComponent(`Pedido ${p.id}`)}`,
-      texto: 'Falar com o suporte',
-    },
-  );
+  itens.push({ acao: 'gaveta', texto: 'Detalhes técnicos' });
+  const suporte = linkDoSuporte(p.id);
+  if (suporte) itens.push({ href: suporte, texto: 'Falar com o suporte' });
   return menuOpcoes(itens);
 }
 
@@ -158,5 +155,5 @@ export function desenharPedido(p, { souCliente, demo, junta, nasce }) {
       <section class="bloco metade metade--pede" aria-label="Quem pede">${metadePede(p, souCliente, nasce)}</section>
       <h2 class="separador">${souCliente ? 'Andamento do pedido' : 'Meu lado do pedido'}</h2>
       <section class="bloco metade metade--faz" aria-label="Quem faz"><span class="lado">${lado}</span>${selo(p.state)}${FAZ[p.state](p, souCliente)}${historico(p)}</section>
-    </div></div>${rastro(p, souCliente)}${demonstracao(p, demo)}</div>`;
+    </div></div>${rastro(p, souCliente)}${ferramentasDeTeste(p, demo)}</div>`;
 }

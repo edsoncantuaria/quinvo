@@ -1,4 +1,5 @@
 // Recibo do serviço concluído: quem fez o quê, a divisão paga, avaliação e PDF.
+import { linkDoSuporte } from './estado.js';
 import { dataHora, primeiro } from './format.js';
 import { cabeca } from './telas.js';
 import { rastro } from './rastro.js';
@@ -37,7 +38,7 @@ function formularioAvaliacao(p) {
 }
 
 export function recibo(p, souCliente, prestador) {
-  const suporte = `mailto:suporte@tandem.exemplo?subject=${encodeURIComponent(`Pedido ${p.id}`)}`;
+  const suporte = linkDoSuporte(p.id);
   const pagoEm = p.trail
     .filter((c) => c.paidAt)
     .map((c) => dataHora(c.paidAt))
@@ -48,7 +49,7 @@ export function recibo(p, souCliente, prestador) {
     `#/pedido/${p.id}`,
     menuOpcoes([
       { acao: 'gaveta', texto: 'Detalhes técnicos' },
-      { href: suporte, texto: 'Falar com o suporte' },
+      ...(suporte ? [{ href: suporte, texto: 'Falar com o suporte' }] : []),
     ]),
   )}
   <div class="junta-area"><div class="junta junta--recibo" data-junta="fechada">

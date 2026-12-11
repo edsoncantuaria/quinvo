@@ -112,7 +112,7 @@ describe('formas de pagamento', () => {
       installments: 12,
       amountCents: 18000,
     });
-    expect(json.order.current.invoiceUrl).toContain('fatura-demo.html');
+    expect(json.order.current.invoiceUrl).toContain(`app.html#/pedido/${id}`);
     expect(json.order.trail.map((c: { status: string }) => c.status)).toEqual([
       'cancelled',
       'pending',

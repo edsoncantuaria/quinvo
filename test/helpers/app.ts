@@ -43,7 +43,7 @@ export async function createTestApp(overrides: Partial<Env> = {}): Promise<TestA
   const env = {
     DB: d1,
     ASSETS: { fetch: async () => new Response('asset') },
-    APP_URL: 'http://localhost:8790',
+    APP_URL: 'http://localhost:18795',
     PAYMENT_PROVIDER: 'stub',
     DEMO_MODE: '1',
     ASAAS_WEBHOOK_TOKEN: 'token-do-teste',
@@ -51,7 +51,7 @@ export async function createTestApp(overrides: Partial<Env> = {}): Promise<TestA
     ...overrides,
   } as Env;
   const request = (path: string, init?: RequestInit) =>
-    Promise.resolve(app.fetch(new Request(`http://localhost:8790${path}`, init), env));
+    Promise.resolve(app.fetch(new Request(`http://localhost:18795${path}`, init), env));
   let people = 0;
   const person = (): Person => {
     people += 1;
@@ -63,7 +63,7 @@ export async function createTestApp(overrides: Partial<Env> = {}): Promise<TestA
           method,
           headers: {
             'content-type': 'application/json',
-            origin: 'http://localhost:8790',
+            origin: 'http://localhost:18795',
             'cf-connecting-ip': ip,
             cookie: self.cookie,
             ...headers,

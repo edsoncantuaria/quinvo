@@ -96,4 +96,13 @@ auth.post('/reset', async (c) => {
   return c.json({ ok: true });
 });
 
-auth.get('/me', requireUser, (c) => c.json({ user: publicUser(c.get('user')) }));
+/** Quem sou eu e como o ambiente está configurado (provedor de pagamento e modo demonstração). */
+auth.get('/me', requireUser, (c) =>
+  c.json({
+    user: publicUser(c.get('user')),
+    config: {
+      provider: c.env.PAYMENT_PROVIDER === 'asaas' ? 'asaas' : 'stub',
+      demo: c.env.DEMO_MODE === '1',
+    },
+  }),
+);

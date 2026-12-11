@@ -25,7 +25,7 @@ export default tseslint.config(
       'e2e/**/*.mjs',
       '*.ts',
     ],
-    languageOptions: { globals: { ...globals.node, ...globals.worker } },
+    languageOptions: { globals: { ...globals.node, ...globals.worker, ...globals.browser } },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': 'error',

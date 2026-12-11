@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --local --port 8790",
+    "dev": "wrangler dev --local --port 18795",
     "db:migrate:local": "wrangler d1 migrations apply tandem-db --local",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "lint": "eslint .",

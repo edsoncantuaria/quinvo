@@ -175,7 +175,7 @@ export async function orderView(db: AppDb, order: Order, user: User): Promise<Or
     .select()
     .from(events)
     .where(eq(events.orderId, order.id))
-    .orderBy(desc(events.id))
+    .orderBy(desc(events.at), desc(events.id))
     .limit(30);
   const knowsAddress =
     user.id === order.clientId || ['confirmed', 'completed'].includes(order.state);
@@ -238,6 +238,6 @@ export async function eventsOf(db: AppDb, user: User, query: string) {
         query ? or(sql`${events.title} like ${term}`, sql`${events.note} like ${term}`) : undefined,
       ),
     )
-    .orderBy(desc(events.id))
+    .orderBy(desc(events.at), desc(events.id))
     .limit(100);
 }

@@ -8,6 +8,8 @@ export const DEMO_PASSWORD = 'Demo-Tandem-2026';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
+/** Meia-noite de hoje em Brasília, para os horários de serviço caírem em horas cheias. */
+const startOfDay = (nowMs: number): number => Math.floor((nowMs - 3 * HOUR) / DAY) * DAY + 3 * HOUR;
 
 const CLIENT = {
   id: 'demo-marina',
@@ -32,7 +34,7 @@ function orderRow(base: number, seed: OrderSeed): Order {
     clientId: CLIENT.id,
     providerId: null,
     address: 'Rua das Laranjeiras, 120, apto 302',
-    scheduledAt: base + 2 * DAY,
+    scheduledAt: startOfDay(base) + 2 * DAY + 10 * HOUR,
     payMode: 'full',
     installments: 2,
     createdAt: base - HOUR,
@@ -112,7 +114,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
     acceptedAt: nowMs - 6 * MIN,
     expiresAt: nowMs + 24 * MIN,
     createdAt: nowMs - 30 * MIN,
-    scheduledAt: nowMs + DAY,
+    scheduledAt: startOfDay(nowMs) + DAY + 18 * HOUR,
   });
   const confirmed = orderRow(nowMs, {
     id: 1031,
@@ -126,7 +128,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
     acceptedAt: nowMs - 2 * DAY,
     paidAt: nowMs - 2 * DAY + 11 * MIN,
     createdAt: nowMs - 3 * DAY,
-    scheduledAt: nowMs + 4 * DAY,
+    scheduledAt: startOfDay(nowMs) + 4 * DAY + 8 * HOUR,
   });
   const completed = orderRow(nowMs, {
     id: 1018,
@@ -142,7 +144,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
     markedDoneAt: nowMs - 5 * DAY,
     completedAt: nowMs - 5 * DAY + HOUR,
     createdAt: nowMs - 8 * DAY,
-    scheduledAt: nowMs - 5 * DAY,
+    scheduledAt: startOfDay(nowMs) - 5 * DAY + 11 * HOUR,
     ratingStars: 5,
     ratingText: 'Pontual e deixou tudo limpo.',
   });
@@ -156,7 +158,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
     providerId: PROVIDER.id,
     acceptedAt: nowMs - 9 * DAY,
     createdAt: nowMs - 10 * DAY,
-    scheduledAt: nowMs - 8 * DAY,
+    scheduledAt: startOfDay(nowMs) - 8 * DAY + 9 * HOUR,
   });
   const cancelled = orderRow(nowMs, {
     id: 1007,
@@ -167,7 +169,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
     amountCents: 8000,
     cancelledAt: nowMs - 11 * DAY,
     createdAt: nowMs - 12 * DAY,
-    scheduledAt: nowMs - 10 * DAY,
+    scheduledAt: startOfDay(nowMs) - 10 * DAY + 19 * HOUR,
   });
   const open = [
     orderRow(nowMs, {
@@ -178,7 +180,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
       state: 'open',
       amountCents: 18000,
       createdAt: nowMs - 20 * MIN,
-      scheduledAt: nowMs + 2 * DAY,
+      scheduledAt: startOfDay(nowMs) + 2 * DAY + 10 * HOUR,
     }),
     orderRow(nowMs, {
       id: 1027,
@@ -188,11 +190,12 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
       state: 'open',
       amountCents: 22000,
       createdAt: nowMs - 2 * HOUR,
-      scheduledAt: nowMs + 5 * DAY,
+      scheduledAt: startOfDay(nowMs) + 5 * DAY + 14 * HOUR,
     }),
   ];
   const all = [...open, awaiting, confirmed, completed, expired, cancelled];
-  await db.insert(orders).values(all);
+  // D1 aceita no máximo 100 parâmetros por consulta: um pedido por vez.
+  for (const order of all) await db.insert(orders).values(order);
 
   const [firstHalf] = halfSpecs(confirmed.amountCents);
   const fullDone = firstCharge(completed.amountCents, 'full', 2);

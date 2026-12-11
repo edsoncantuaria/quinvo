@@ -17,6 +17,8 @@ export async function askQuestion(
   const order = await loadVisibleOrder(deps.db, user, orderId);
   if (CLOSED.includes(order.state))
     throw conflict('Esse pedido já terminou; não recebe mais perguntas.');
+  if (user.id === order.clientId && !order.providerId)
+    throw conflict('Ainda não há prestador para responder.');
   await deps.db.insert(questions).values({ orderId, authorId: user.id, text, createdAt: now() });
 }
 

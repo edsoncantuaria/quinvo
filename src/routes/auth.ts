@@ -14,10 +14,14 @@ import {
 } from '../auth/service';
 import type { User } from '../db/schema';
 import { forgotSchema, loginSchema, registerSchema, resetSchema } from '../lib/validation';
-import { resetMail, sendMail } from '../mail';
+import { AppError } from '../lib/http';
+import { mailConfigured, resetMail, sendMail } from '../mail';
 import { clientIp, parseBody } from './parse';
 
 export const auth = new Hono<AppBindings>();
+
+const MAIL_UNAVAILABLE =
+  'Não foi possível enviar o e-mail agora. Tente de novo em alguns minutos; se continuar, fale com o suporte.';
 
 export const publicUser = (user: User) => ({
   id: user.id,
@@ -66,11 +70,20 @@ auth.post('/logout', async (c) => {
   return c.json({ ok: true });
 });
 
-/** Sempre responde igual, exista a conta ou não, para ninguém descobrir quem tem cadastro. */
+/**
+ * Responde igual, exista a conta ou não, para ninguém descobrir quem tem cadastro. A exceção é falha
+ * de envio: ela vira erro 503 visível (e-mail não configurado ou recusado), nunca um "ok" falso.
+ */
 auth.post('/forgot', async (c) => {
   const db = c.get('db');
   await hit({ db, env: c.env }, `forgot:${clientIp(c)}`, RATE_LIMITS.forgot);
   const { email } = await parseBody(c, forgotSchema);
+  if (!mailConfigured(c.env)) {
+    console.error(
+      'Recuperação de senha indisponível: SMTP_HOST ou MAIL_FROM não está configurado.',
+    );
+    throw new AppError(503, MAIL_UNAVAILABLE);
+  }
   const issued = await issueResetToken(db, email);
   if (issued) {
     try {
@@ -83,6 +96,7 @@ auth.post('/forgot', async (c) => {
         'Falha ao enviar o e-mail de redefinição:',
         error instanceof Error ? error.message : error,
       );
+      throw new AppError(503, MAIL_UNAVAILABLE);
     }
   }
   return c.json({ ok: true });
@@ -96,12 +110,13 @@ auth.post('/reset', async (c) => {
   return c.json({ ok: true });
 });
 
-/** Quem sou eu e como o ambiente está configurado (provedor de pagamento e modo demonstração). */
+/** Quem sou eu e como o ambiente está configurado (provedor de pagamento, sandbox e modo demonstração). */
 auth.get('/me', requireUser, (c) =>
   c.json({
     user: publicUser(c.get('user')),
     config: {
-      provider: c.env.PAYMENT_PROVIDER === 'asaas' ? 'asaas' : 'stub',
+      provider: c.env.PAYMENT_PROVIDER === 'stub' ? 'stub' : 'asaas',
+      sandbox: (c.env.ASAAS_API_BASE ?? '').includes('sandbox'),
       demo: c.env.DEMO_MODE === '1',
     },
   }),

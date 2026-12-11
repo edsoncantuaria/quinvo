@@ -1,12 +1,17 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { passwordResets } from '../../src/db/schema';
 import { sha256Hex } from '../../src/lib/crypto';
 import { createTestApp } from '../helpers/app';
 import type { TestApp } from '../helpers/app';
 
+vi.mock('../../src/mail/socket', async () => {
+  const { openDoubleSocket } = await import('../helpers/smtp-double');
+  return { openSocket: openDoubleSocket };
+});
+
 let t: TestApp;
 beforeAll(async () => {
-  t = await createTestApp();
+  t = await createTestApp({ SMTP_HOST: 'smtp.teste', SMTP_SECURITY: 'none' });
 });
 afterAll(() => t.close());
 

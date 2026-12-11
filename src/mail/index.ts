@@ -8,9 +8,12 @@ type Security = 'starttls' | 'tls' | 'none';
 const parseSecurity = (value: string | undefined): Security =>
   value === 'tls' || value === 'none' ? value : 'starttls';
 
-/** Envia por SMTP, com as credenciais do ambiente. Sem SMTP_HOST falha com um erro claro. */
+export const mailConfigured = (env: Env): boolean => Boolean(env.SMTP_HOST && env.MAIL_FROM);
+
+/** Envia por SMTP, com as credenciais do ambiente. Sem SMTP_HOST e MAIL_FROM falha com um erro claro. */
 export async function sendMail(env: Env, mail: Mail): Promise<void> {
-  if (!env.SMTP_HOST) throw new Error('SMTP_HOST não está configurado: o e-mail não foi enviado.');
+  if (!env.SMTP_HOST || !env.MAIL_FROM)
+    throw new Error('SMTP_HOST ou MAIL_FROM não está configurado: o e-mail não foi enviado.');
   const security = parseSecurity(env.SMTP_SECURITY);
   // Carregado só aqui: `cloudflare:sockets` existe apenas dentro do Workers.
   const { openSocket } = await import('./socket');

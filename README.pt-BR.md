@@ -17,7 +17,7 @@ Para quem pede um serviço, para quem o faz e para quem precisa ver esse fluxo f
 </div>
 
 > [!IMPORTANT]
-> É uma demonstração. Por padrão o provedor de pagamento é **simulado** (nenhum dinheiro, nenhum cartão, QR e copia-e-cola não são pagáveis). A integração com o Asaas está escrita e coberta por testes com dublê, mas **não foi testada contra o sandbox real** nesta versão. O Tandem não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória.
+> O Tandem cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Tandem não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
 
 <p align="center"><img src="docs/screenshots/hero-1440.png" alt="Tandem no desktop: lista de pedidos à esquerda e, à direita, um pedido aguardando pagamento com as duas metades encaixadas e o Pix aberto" width="760"></p>
 
@@ -29,7 +29,7 @@ Ciclo completo: cadastro → pedido → aceite → cobrança → pagamento → c
 
 - **Pix integral**, **metade agora** (a outra metade só é cobrada quando o cliente confirma o serviço) ou **cartão em 2 a 12 parcelas** (fatura hospedada pelo Asaas).
 - **Split** de 90% para o prestador e 10% para a plataforma, enviado ao Asaas junto com a cobrança.
-- **Webhook** do Asaas com token e idempotência; pagamento repetido não duplica nada, pagamento atrasado é registrado e não muda o pedido.
+- **Webhook** do Asaas autenticado pelo cabeçalho `asaas-access-token` (comparação em tempo constante) e idempotente; pagamento repetido não duplica nada, pagamento atrasado é registrado e não muda o pedido.
 - **Job** (cron do Workers) que expira cobranças vencidas e libera o repasse 48 h após o "feito" sem disputa.
 - **Carteira** do prestador: reservado e liberado, com busca.
 - **Recibo** com endereço, avaliação, ID da transação e PDF.
@@ -39,27 +39,20 @@ Ciclo completo: cadastro → pedido → aceite → cobrança → pagamento → c
 - Não é um meio de pagamento nem guarda saldo: o dinheiro passa pelo Asaas.
 - Não emite nota fiscal.
 - Não resolve disputas: abrir uma disputa apenas retém o repasse; a decisão é humana e fica fora desta versão.
-- Não gera QR de Pix sozinho: no modo simulado o QR é ilustrativo; no modo Asaas vem do provedor.
+- Não gera QR de Pix sozinho: o QR vem do Asaas.
 
 ## Início rápido
+
+Execução local com o provedor simulado e o painel de demonstração (opcional, nunca o padrão):
 
 ```bash
 npm ci
 npm run db:migrate:local
-npm run seed:demo
-npm run dev
+npm run seed:demo      # opcional: imprime as contas de demonstração no terminal
+npm run dev:demo
 ```
 
-Saída esperada do `seed:demo`:
-
-```
-Demonstração criada.
-  cliente:   marina@exemplo.com
-  prestador: rafael@exemplo.com
-  senha:     Demo-Tandem-2026
-```
-
-Abra http://127.0.0.1:18795, entre como `marina@exemplo.com` e veja o pedido 1039 (Pix aberto). Em outra janela anônima, entre como `rafael@exemplo.com`. No pedido da Marina, o painel **Modo demonstração** simula o que o Asaas e o relógio fariam (pagamento recebido, prazo vencido, 48 h sem disputa). Essas credenciais existem só no seed local.
+Abra http://127.0.0.1:18795. O `dev:demo` define `PAYMENT_PROVIDER=stub`, `ALLOW_TEST_DOUBLES=1` e `DEMO_MODE=1`; o `npm run dev` sobe a configuração real e lê o `.dev.vars`. No modo demonstração, o painel de um pedido simula o que o Asaas e o relógio fariam (pagamento recebido, prazo vencido, 48 h sem disputa).
 
 ## O que valida
 
@@ -95,16 +88,38 @@ Todas as regras rodam no servidor (autoridade) e, quando ajudam quem digita, tam
 
 Node.js 22 ou 24 e npm 10+. Testado com Node 24, Wrangler 4 e Chromium do Playwright.
 
-## Rodar a partir do código
+## Configuração
+
+Copie `.dev.vars.example` para `.dev.vars` nas execuções locais; em produção use `wrangler secret put <NOME>` para segredos e o bloco `[vars]` do `wrangler.toml` para valores comuns.
+
+| Variável                                                                | Tipo          | Padrão                           | O que é e onde obter                                                                                                                                                     |
+| ----------------------------------------------------------------------- | ------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APP_URL`                                                               | var           | nenhum (obrigatória)             | URL pública https do app, usada no link de redefinição de senha.                                                                                                         |
+| `PAYMENT_PROVIDER`                                                      | var           | `asaas`                          | Deixe `asaas`. `stub` é recusado sem `ALLOW_TEST_DOUBLES=1`.                                                                                                             |
+| `ASAAS_API_BASE`                                                        | var           | `https://api.asaas.com/v3`       | API de produção. Use `https://api-sandbox.asaas.com/v3` só de propósito, com chave do sandbox.                                                                           |
+| `ASAAS_API_KEY`                                                         | segredo       | nenhum (obrigatória)             | Painel do Asaas, Integrações, chave de API do ambiente correspondente.                                                                                                   |
+| `ASAAS_WEBHOOK_TOKEN`                                                   | segredo       | nenhum (obrigatória)             | Você escolhe (`openssl rand -hex 32`) e cola o mesmo valor no "token de autenticação" do webhook no Asaas. Sem ele o webhook responde 503.                               |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | segredo / var | porta `587`, `starttls`          | Do seu provedor de e-mail (`SMTP_SECURITY`: `starttls`, ou `tls` na 465). Sem `SMTP_HOST` e `MAIL_FROM` a recuperação de senha responde 503 em vez de fingir que enviou. |
+| `MAIL_FROM`                                                             | var           | nenhum (obrigatória para e-mail) | Remetente, por exemplo `Tandem <nao-responda@seu-dominio>`.                                                                                                              |
+| `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var           | vazias                           | Só testes e demonstração local. Nunca em produção.                                                                                                                       |
+
+## Deploy
 
 ```bash
 npm ci
-npm run db:migrate:local
-npm run seed:demo      # opcional
-npm run dev            # Workers local com D1 local, porta 18795
+npx wrangler login
+npx wrangler d1 create tandem-db      # cole o database_id impresso no wrangler.toml
+npx wrangler d1 migrations apply tandem-db --remote
+npx wrangler secret put ASAAS_API_KEY
+npx wrangler secret put ASAAS_WEBHOOK_TOKEN
+npx wrangler secret put SMTP_HOST
+npx wrangler secret put SMTP_USER
+npx wrangler secret put SMTP_PASSWORD
+# inclua APP_URL e MAIL_FROM em [vars] no wrangler.toml e então:
+npx wrangler deploy
 ```
 
-Para falar com o Asaas de verdade, troque `PAYMENT_PROVIDER` para `asaas` em `wrangler.toml` e crie `.dev.vars` a partir de `.dev.vars.example` (`ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`). Cadastre o webhook do Asaas apontando para `/api/webhooks/asaas` com o mesmo token. Para o e-mail de recuperação, preencha `SMTP_HOST`, `SMTP_USER` e `SMTP_PASSWORD`.
+Depois, no Asaas, cadastre um webhook em `https://<seu APP_URL>/api/webhooks/asaas` com os eventos `PAYMENT_CONFIRMED` e `PAYMENT_RECEIVED` e o mesmo token de `ASAAS_WEBHOOK_TOKEN`. O gatilho de cron (a cada minuto) expira cobranças vencidas e libera repasses. O `database_id` é um identificador, não um segredo, e pode ir para o git.
 
 ## Como testar
 
@@ -115,19 +130,19 @@ npm run check && npm run format:check && npm test && npm run test:e2e
 ```
 
 - `npm test`: Vitest, unidade e integração com D1 em memória (Miniflare).
-- `npm run test:e2e`: Playwright, fluxos completos nas larguras 390, 768, 1366 e 1440, com SMTP e provedor simulados. Sem segredo e sem rede externa.
+- `npm run test:e2e`: Playwright, fluxos completos nas larguras 390, 768, 1366 e 1440, com SMTP e provedor simulados (injetados por variável só no teste). Sem segredo e sem rede externa.
 - `npm run screenshots`: grava `capturas/<tela>-<largura>.png`.
 
 ## Decisões
 
-| Pasta          | O que tem                                               | Por que assim                                                        |
-| -------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
-| `src/domain`   | Máquina de estados e plano de pagamento (funções puras) | Regra de dinheiro testável sem banco                                 |
-| `src/services` | Casos de uso (aceitar, pagar, expirar, liberar…)        | Rota só valida e responde; a regra mora aqui                         |
-| `src/routes`   | Hono, uma rota por assunto                              | Convenção do Hono e do `workers-sdk`                                 |
-| `src/payments` | `PaymentProvider`: Asaas e simulado                     | Dois de verdade: o dublê roda os testes e a demonstração             |
-| `src/mail`     | Cliente SMTP sobre `cloudflare:sockets`                 | Workers não tem SMTP pronto; o protocolo é testado com conexão falsa |
-| `public`       | HTML, CSS e JS puros (módulos ES)                       | Sem build, sem framework, sem CDN                                    |
+| Pasta          | O que tem                                                | Por que assim                                                        |
+| -------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `src/domain`   | Máquina de estados e plano de pagamento (funções puras)  | Regra de dinheiro testável sem banco                                 |
+| `src/services` | Casos de uso (aceitar, pagar, expirar, liberar…)         | Rota só valida e responde; a regra mora aqui                         |
+| `src/routes`   | Hono, uma rota por assunto                               | Convenção do Hono e do `workers-sdk`                                 |
+| `src/payments` | `PaymentProvider`: Asaas (padrão) e simulado (só testes) | O dublê roda os testes e `dev:demo`; em produção só o Asaas          |
+| `src/mail`     | Cliente SMTP sobre `cloudflare:sockets`                  | Workers não tem SMTP pronto; o protocolo é testado com conexão falsa |
+| `public`       | HTML, CSS e JS puros (módulos ES)                        | Sem build, sem framework, sem CDN                                    |
 
 Mais detalhes, incluindo o que foi medido, em [docs/decisions.md](docs/decisions.md).
 
@@ -135,7 +150,7 @@ Mais detalhes, incluindo o que foi medido, em [docs/decisions.md](docs/decisions
 
 - [x] Ciclo completo com Pix integral, metade e cartão
 - [x] Webhook idempotente, expiração e liberação por job
-- [ ] Testar contra o sandbox real do Asaas
+- [ ] Testar contra a conta real do Asaas (hoje o cliente é coberto por testes com Asaas simulado)
 - [ ] Criação de subconta com os dados completos exigidos pelo Asaas (hoje só nome, e-mail, CPF e celular)
 - [ ] Estorno automático de pagamento atrasado (hoje fica registrado para estorno manual)
 - [ ] Painel de suporte para decidir disputas

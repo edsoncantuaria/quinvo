@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não publicado] — rodada de produção
+
+### Alterado
+
+- Padrão de produção: `PAYMENT_PROVIDER=asaas` e `ASAAS_API_BASE=https://api.asaas.com/v3`; o sandbox só entra por URL explícita.
+- O provedor simulado só é aceito com `ALLOW_TEST_DOUBLES=1` (testes e `npm run dev:demo`); `DEMO_MODE` vem desligado.
+- Recuperação de senha: se o SMTP não estiver configurado ou recusar o envio, a resposta é 503 com mensagem clara, nunca "ok".
+- Webhook do Asaas: comparação do token por SHA-256 (tempo constante, mesmo com tamanhos diferentes); sem `ASAAS_WEBHOOK_TOKEN` configurado responde 503.
+- Recibo (tela e PDF) e landing sem textos de demonstração; o rótulo do ambiente mostra "Asaas" ou "Sandbox do Asaas" conforme a URL.
+- `wrangler.toml` sem `database_id` inventado: o id vem de `wrangler d1 create` (README). `APP_URL` e `MAIL_FROM` passam a ser configuração obrigatória.
+- README EN/pt-BR com tabela de variáveis e deploy; sem credencial de demonstração.
+
+### Adicionado
+
+- Testes: escolha de provedor por ambiente, recuperação de senha com SMTP dublê (envio, recusa, sem configuração), webhook sem token e fluxo do Asaas de ponta a ponta (Pix, metade agora e cartão 12x).
+- `npm run dev:demo`.
+
 ## [1.0.0] — 2026-12-11
 
 ### Adicionado

@@ -6,7 +6,7 @@ const VARS = [
   'PAYMENT_PROVIDER:stub',
   'ALLOW_TEST_DOUBLES:1',
   'DEMO_MODE:1',
-  'MAIL_FROM:teste@tandem.invalid',
+  'MAIL_FROM:teste@kordo.invalid',
   'ASAAS_WEBHOOK_TOKEN:e2e-webhook-token',
   'RATE_LIMIT_MULTIPLIER:50',
   'SMTP_HOST:127.0.0.1',

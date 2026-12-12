@@ -4,7 +4,7 @@
 :root {
   --campo: #2B32C8; --campo-fundo: #232AB0; --bloco: #FFFFFF; --recuo: #ECEDFB;
   --tinta: #14123A; --tinta-2: #55547A; --sobre-campo-2: #D6D9FF;
-  --traco: #B7B9DD; --acao: #FFA6C9; --acao-viva: #FF8FBB; --pago: #14663F; --espera: #7D4E00; --falha: #A61E22;
+  --traco: #B7B9DD; --acao: #FFA6C9; --acao-viva: #FF8FBB; --pago: #0E7A5F; --espera: #A02D60; --falha: #3D3D5C;
   --e1: 8px; --e2: 16px; --e3: 24px; --e4: 32px; --e6: 48px; --e8: 64px;
   --t14: .875rem; --t16: 1rem; --t20: 1.25rem; --t25: 1.5625rem; --t31: 1.9375rem; --t49: 3.0625rem; --t76: 4.75rem;
   --raio: 24px; --d: 0 999px 999px 0; --suave: cubic-bezier(.2, .8, .2, 1);

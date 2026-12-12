@@ -1,5 +1,5 @@
 /* O app usa o mesmo campo ultramar chapado da landing; os blocos brancos carregam o conteúdo. */
-body.interno { --espera-claro: #FFE08A; background: var(--campo); color: #fff; }
+body.interno { --espera-claro: #F5C6E0; background: var(--campo); color: #fff; }
 .ambiente { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); min-height: 44px; padding: 0 var(--e4); background: var(--campo-fundo); font-size: var(--t14); border-bottom: 2px solid rgb(255 255 255 / .16); }
 .ambiente-modo { display: inline-flex; align-items: center; gap: var(--e1); font-weight: 800; }
 .ambiente-modo i { width: 12px; height: 12px; border-radius: 0 12px 12px 0; background: var(--espera-claro); }

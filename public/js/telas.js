@@ -49,7 +49,7 @@ export async function carteira(termo = '') {
   const { wallet } = await get(`/wallet?q=${encodeURIComponent(termo)}`);
   return `<div class="palco-in estreito">${cabeca('Minha carteira', 'Registro contábil do que recebi e do que está reservado.')}
     <div class="bloco"><div class="faixa"><div><span>Liberado</span><div class="valor">${dinheiro(wallet.releasedCents)}</div></div>
-      <div><span>Reservado ${info('O que é reservado', 'Já pago pelo cliente e ainda não liberado. O Tandem não guarda dinheiro: o split do Asaas faz o repasse. Guardar saldo de cliente exige autorização regulatória.')}</span><div class="valor">${dinheiro(wallet.reservedCents)}</div></div></div>
+      <div><span>Reservado ${info('O que é reservado', 'Já pago pelo cliente e ainda não liberado. O Kordo não guarda dinheiro: o split do Asaas faz o repasse. Guardar saldo de cliente exige autorização regulatória.')}</span><div class="valor">${dinheiro(wallet.reservedCents)}</div></div></div>
       <label class="busca"><span class="oculto">Buscar lançamentos</span><input type="search" data-busca="carteira" placeholder="Buscar lançamentos" value="${seguro(termo)}"></label>
       <ul class="tabela">${linhasLancamentos(wallet, termo)}</ul></div></div>`;
 }

@@ -85,7 +85,7 @@ function metadePede(p, souCliente, nasce) {
 function dinheiroDoPrestador(p, aposConfirmar = true) {
   const { providerCents, feeCents } = p.split;
   const quem = seguro(primeiro(p.clientName));
-  return `<dl class="dados"><dt>Eu recebo ${info('Sobre o repasse', 'O repasse é a liberação do que foi pago para a minha carteira. Fica retido até o cliente confirmar o serviço ou 48 h passarem sem disputa.')}</dt><dd>${dinheiro(providerCents)}</dd><dt>Taxa Tandem (10%) ${info('Sobre a divisão (split)', 'A divisão (split) é combinada no próprio pagamento: 90% para mim, 10% para o Tandem, calculados sobre o valor do pedido. A tarifa do provedor, se houver, não está nesta conta.')}</dt><dd>${dinheiro(feeCents)}</dd></dl>
+  return `<dl class="dados"><dt>Eu recebo ${info('Sobre o repasse', 'O repasse é a liberação do que foi pago para a minha carteira. Fica retido até o cliente confirmar o serviço ou 48 h passarem sem disputa.')}</dt><dd>${dinheiro(providerCents)}</dd><dt>Taxa Kordo (10%) ${info('Sobre a divisão (split)', 'A divisão (split) é combinada no próprio pagamento: 90% para mim, 10% para o Kordo, calculados sobre o valor do pedido. A tarifa do provedor, se houver, não está nesta conta.')}</dt><dd>${dinheiro(feeCents)}</dd></dl>
     ${aposConfirmar ? `<p class="libera">Os ${dinheiro(providerCents)} são liberados quando ${quem} confirmar o serviço, ou 48 h depois de eu marcar como feito, se não houver disputa.</p>` : ''}`;
 }
 

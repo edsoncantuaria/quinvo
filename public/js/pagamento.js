@@ -49,7 +49,7 @@ function cartao(pedido) {
     .join('');
   const fatura = httpSeguro(pedido.current?.invoiceUrl);
   return `<label class="campo"><span>Em quantas parcelas eu pago</span><select data-parcelas>${opcoes}</select></label>
-    <p class="suave">Total de ${dinheiro(pedido.amountCents)} em ${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}. Os dados do cartão são digitados na fatura hospedada pelo Asaas; o Tandem não os vê.</p>
+    <p class="suave">Total de ${dinheiro(pedido.amountCents)} em ${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}. Os dados do cartão são digitados na fatura hospedada pelo Asaas; o Kordo não os vê.</p>
     <div class="acoes-metade">${fatura ? `<a class="botao botao--acao" href="${fatura}" target="_blank" rel="noopener noreferrer">Abrir fatura do cartão</a>` : ''}</div>`;
 }
 

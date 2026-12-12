@@ -44,11 +44,16 @@ function cartao(pedido) {
   const opcoes = Array.from({ length: 11 }, (_, i) => i + 2)
     .map(
       (x) =>
-        `<option value="${x}" ${x === n ? 'selected' : ''}>${x}x de ${dinheiro(Math.round(pedido.amountCents / x))}${pedido.amountCents % x ? ' (aprox.)' : ''}</option>`,
+        `<li role="option" data-valor="${x}" aria-selected="${x === n}">${x}x de ${dinheiro(Math.round(pedido.amountCents / x))}${pedido.amountCents % x ? ' (aprox.)' : ''}</li>`,
     )
     .join('');
   const fatura = httpSeguro(pedido.current?.invoiceUrl);
-  return `<label class="campo"><span>Em quantas parcelas eu pago</span><select data-parcelas>${opcoes}</select></label>
+  const atual = `${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}${pedido.amountCents % n ? ' (aprox.)' : ''}`;
+  return `<div class="campo" data-selecao><span id="rotulo-parcelas">Em quantas parcelas eu pago</span>
+    <div class="selecao">
+      <button type="button" class="selecao-botao" data-selecao-botao data-parcelas value="${n}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rotulo-parcelas"><span data-selecao-rotulo>${atual}</span><span class="selecao-seta" aria-hidden="true"></span></button>
+      <ul class="selecao-lista" data-selecao-lista role="listbox" aria-labelledby="rotulo-parcelas" hidden>${opcoes}</ul>
+    </div></div>
     <p class="suave">Total de ${dinheiro(pedido.amountCents)} em ${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}. Os dados do cartão são digitados na fatura hospedada pelo Asaas; o Kordo não os vê.</p>
     <div class="acoes-metade">${fatura ? `<a class="botao botao--acao" href="${fatura}" target="_blank" rel="noopener noreferrer">Abrir fatura do cartão</a>` : ''}</div>`;
 }

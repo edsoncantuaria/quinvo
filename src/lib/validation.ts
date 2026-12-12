@@ -78,6 +78,21 @@ export const newOrderSchema = z.object({
     .int()
     .refine((ms) => ms > Date.now(), 'Escolha um dia e uma hora que ainda não passaram.'),
   amountCents: amountField,
+  photo: z
+    .string()
+    .max(2_800_000, 'A foto passa de 2 MB. Escolha uma menor.')
+    .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'Use uma foto JPG, PNG ou WebP.')
+    .refine((valor) => {
+      const cabeca = atob(valor.split(',')[1]?.slice(0, 24) ?? '');
+      const bytes = [...cabeca].map((c) => c.charCodeAt(0));
+      const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+      const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+      const webp = cabeca.slice(0, 4) === 'RIFF' && cabeca.slice(8, 12) === 'WEBP';
+      return png || jpg || webp;
+    }, 'Use uma foto JPG, PNG ou WebP.')
+    .nullable()
+    .optional()
+    .transform((valor) => valor ?? null),
 });
 
 export const payModeSchema = z

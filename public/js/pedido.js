@@ -56,7 +56,10 @@ function historico(p) {
 
 function metadePede(p, souCliente, nasce) {
   const cabeca = `<span class="lado">${souCliente ? 'Eu peço' : 'Quem pede'} · ${seguro(p.clientName)}</span>`;
-  const resumo = `<h2>${dinheiro(p.amountCents)}</h2><p>${seguro(p.detail)}</p>
+  const foto = p.photo
+    ? `<img class="pedido-foto" src="${seguro(p.photo)}" alt="Foto do serviço">`
+    : '';
+  const resumo = `${foto}<h2>${dinheiro(p.amountCents)}</h2><p>${seguro(p.detail)}</p>
     <dl class="dados"><dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd><dt>Onde</dt><dd>${seguro(p.neighborhood)}</dd></dl>`;
   if (souCliente && p.state === 'awaiting_payment') {
     return `${cabeca}<h2>Falta o meu pagamento</h2><p>${seguro(p.detail)}</p>

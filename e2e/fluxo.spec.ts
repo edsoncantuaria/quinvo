@@ -36,8 +36,9 @@ test('pedido de ponta a ponta: publicar, aceitar, pagar, concluir, receber e ava
   await c.getByLabel('Metade agora').check();
   await expect(c.locator('.partes')).toContainText('R$ 45,00');
   await c.getByLabel('Cartão 2–12x').check();
-  await expect(c.locator('[data-parcelas] option')).toHaveCount(11);
-  await c.locator('[data-parcelas]').selectOption('12');
+  await c.locator('[data-parcelas]').click();
+  await expect(c.locator('[data-selecao-lista] [role=option]')).toHaveCount(11);
+  await c.locator('[data-selecao-lista] [role=option][data-valor="12"]').click();
   await expect(c.getByText('Total de R$ 90,00 em 12x de R$ 7,50')).toBeVisible();
   await c.getByLabel('Pix integral').check();
   await expect(c.locator('.valor').first()).toHaveText('R$ 90,00');

@@ -34,6 +34,7 @@ function orderRow(base: number, seed: OrderSeed): Order {
     clientId: CLIENT.id,
     providerId: null,
     address: 'Rua das Laranjeiras, 120, apto 302',
+    photo: null,
     scheduledAt: startOfDay(base) + 2 * DAY + 10 * HOUR,
     payMode: 'full',
     installments: 2,

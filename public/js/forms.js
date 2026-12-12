@@ -29,9 +29,12 @@ const REGRAS = {
   cpf: (v) => cpfValido(v) || 'Esse CPF não é válido.',
   celular: (v) =>
     /^[1-9]{2}9\d{8}$/.test(digitos(v)) || 'Digite o celular com DDD, como (21) 98888-7777.',
-  futuro: (v) =>
-    (v && new Date(v).getTime() > Date.now()) ||
-    'Escolha um dia e uma hora que ainda não passaram.',
+  futuro: (v) => {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})$/.exec(v.trim());
+    if (!m) return 'Escolha um dia e uma hora, como 20/12/2026 10:00.';
+    const quando = new Date(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00-03:00`).getTime();
+    return quando > Date.now() || 'Escolha um dia e uma hora que ainda não passaram.';
+  },
   igual: (v, campo) =>
     v === campo.form.elements.password.value || 'As duas senhas precisam ser iguais.',
 };

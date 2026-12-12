@@ -4,7 +4,7 @@ import type { Charge, Order } from '../db/schema';
 import { firstCharge, halfSpecs, providerShare } from '../domain/payment-plan';
 import { hashPassword } from '../lib/crypto';
 
-export const DEMO_PASSWORD = 'Demo-Tandem-2026';
+export const DEMO_PASSWORD = 'Demo-Kordo-2026';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
@@ -70,7 +70,7 @@ function chargeRow(
     externalId: external,
     pixPayload:
       status === 'pending'
-        ? `TANDEM-DEMONSTRACAO-${order.id}-${spec.kind.toUpperCase()}-NAO-PAGAVEL`
+        ? `KORDO-DEMONSTRACAO-${order.id}-${spec.kind.toUpperCase()}-NAO-PAGAVEL`
         : null,
     qrImage: null,
     invoiceUrl: null,

@@ -7,7 +7,7 @@ const PORT = 18797;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PERSIST = '.wrangler/shots';
 const LARGURAS = [390, 768, 1366, 1440];
-const SENHA = 'Demo-Tandem-2026';
+const SENHA = 'Demo-Kordo-2026';
 const QUEBRADO = /undefined|NaN|\[object Object\]|lorem ipsum/i;
 
 const PUBLICAS = [
@@ -34,12 +34,12 @@ const PRESTADOR = [
 
 function prepararBanco() {
   rmSync(PERSIST, { recursive: true, force: true });
-  execSync(`npx wrangler d1 migrations apply tandem-db --local --persist-to ${PERSIST}`, {
+  execSync(`npx wrangler d1 migrations apply kordo-db --local --persist-to ${PERSIST}`, {
     stdio: 'ignore',
   });
   execSync('npx tsx scripts/seed-demo.ts', {
     stdio: 'ignore',
-    env: { ...process.env, TANDEM_PERSIST_TO: `${process.cwd()}/${PERSIST}/v3` },
+    env: { ...process.env, KORDO_PERSIST_TO: `${process.cwd()}/${PERSIST}/v3` },
   });
 }
 

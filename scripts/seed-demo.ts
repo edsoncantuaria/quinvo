@@ -3,7 +3,7 @@ import { getDb } from '../src/db/client';
 import { DEMO_PASSWORD, seedDemo } from '../src/seed/demo';
 
 /** Popula o D1 local (o mesmo que `wrangler dev --local` usa) com as contas e pedidos de demonstração. */
-const persist = process.env.TANDEM_PERSIST_TO ? { path: process.env.TANDEM_PERSIST_TO } : true;
+const persist = process.env.KORDO_PERSIST_TO ? { path: process.env.KORDO_PERSIST_TO } : true;
 const proxy = await getPlatformProxy<{ DB: D1Database }>({ configPath: 'wrangler.toml', persist });
 try {
   const created = await seedDemo(getDb(proxy.env.DB));

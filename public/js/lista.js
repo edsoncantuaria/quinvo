@@ -10,7 +10,10 @@ function item(pedido) {
   const [classe, lado] = LADOS[pedido.side];
   const aviso = urgencia(pedido);
   const atual = pedido.id === estado.aberto ? 'aria-current="true"' : '';
-  return `<li><a href="#/pedido/${pedido.id}" ${atual}><strong>${seguro(pedido.title)}</strong><b class="quanto">${dinheiro(pedido.amountCents)}</b>
+  const foto = pedido.photo
+    ? `<img class="lista-foto" src="${seguro(pedido.photo)}" alt="">`
+    : `<span class="lista-foto lista-sem-foto" aria-hidden="true">${seguro(pedido.title.slice(0, 1).toUpperCase())}</span>`;
+  return `<li><a href="#/pedido/${pedido.id}" ${atual}>${foto}<strong>${seguro(pedido.title)}</strong><b class="quanto">${dinheiro(pedido.amountCents)}</b>
     <span class="meta"><i class="lado-${classe}">${lado}</i>${ROTULOS[pedido.state][0]} · ${seguro(pedido.neighborhood)}</span>${aviso ? `<span class="urgente">${aviso}</span>` : ''}</a></li>`;
 }
 

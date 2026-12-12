@@ -72,6 +72,16 @@ describe('novo pedido', () => {
     );
   });
 
+  it('aceita foto do serviço válida e recusa arquivo disfarçado', () => {
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+    expect(newOrderSchema.safeParse({ ...order, photo: png }).success).toBe(true);
+    expect(newOrderSchema.safeParse({ ...order, photo: null }).success).toBe(true);
+    expect(
+      newOrderSchema.safeParse({ ...order, photo: 'data:image/png;base64,aGVsbG8=' }).success,
+    ).toBe(false);
+  });
+
   it('limita o tamanho dos textos', () => {
     expect(newOrderSchema.safeParse({ ...order, title: 'a'.repeat(91) }).success).toBe(false);
     expect(newOrderSchema.safeParse({ ...order, detail: 'a'.repeat(301) }).success).toBe(false);

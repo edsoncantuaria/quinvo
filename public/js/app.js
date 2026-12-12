@@ -9,6 +9,7 @@ import { recibo } from './recibo.js';
 import { estado, nomeDoAmbiente, souCliente } from './estado.js';
 import * as telas from './telas.js';
 import { avisar, fecharFlutuantes, seguro } from './ui.js';
+import { ligarComponentes } from './componentes.js';
 
 const app = document.querySelector('.app');
 const palco = document.querySelector('.palco');
@@ -76,6 +77,7 @@ async function desenharPalco(opcoes = {}) {
   else if (!estado.aberto && !estado.pedidos.length) palco.innerHTML = vazio();
   else palco.innerHTML = pedido ? desenharPedido(pedido, opcao) : telas.naoAchado();
   ligarFormularios(palco, { recarregar, ir });
+  ligarComponentes(palco);
 }
 
 async function lerPedido(id) {

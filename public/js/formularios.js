@@ -3,6 +3,7 @@ import { post } from './api.js';
 import { estado } from './estado.js';
 import { valorEmCentavos, validar } from './forms.js';
 import { avisar } from './ui.js';
+import { paraIsoLocal } from './componentes.js';
 
 /** `recarregar` redesenha a tela; `ir(hash)` navega. Ligados de novo a cada desenho do palco. */
 export function ligarFormularios(palco, { recarregar, ir }) {
@@ -19,7 +20,8 @@ export function ligarFormularios(palco, { recarregar, ir }) {
       neighborhood: dados.get('neighborhood'),
       address: dados.get('address'),
       // O produto atende o Brasil: o horário digitado é o de Brasília.
-      scheduledAt: new Date(`${dados.get('scheduledAt')}:00-03:00`).getTime(),
+      scheduledAt: new Date(`${paraIsoLocal(String(dados.get('scheduledAt')))}:00-03:00`).getTime(),
+      photo: String(dados.get('photo') || '') || null,
       amountCents: valorEmCentavos(dados.get('amount')),
     });
     estado.aberto = id;

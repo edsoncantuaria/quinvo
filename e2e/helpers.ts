@@ -50,6 +50,11 @@ export const amanha = (): string => {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${data.getFullYear()}-${p(data.getMonth() + 1)}-${p(data.getDate())}T10:00`;
 };
+export const amanhaBr = (): string => {
+  const data = new Date(Date.now() + 2 * 24 * 3600 * 1000);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(data.getDate())}/${p(data.getMonth() + 1)}/${data.getFullYear()} 10:00`;
+};
 
 /** Publica um pedido pela interface e devolve o número dele. */
 export async function publicarPelaTela(
@@ -64,7 +69,7 @@ export async function publicarPelaTela(
     .fill('Preciso de ajuda com isto, com material por minha conta.');
   await page.getByLabel('Bairro').fill('Tijuca');
   await page.getByLabel('Endereço do serviço').fill('Rua Haddock Lobo, 100, apto 21');
-  await page.getByLabel('Dia e hora').fill(amanha());
+  await page.getByLabel('Dia e hora').fill(amanhaBr());
   await page.getByLabel('Quanto proponho (R$)').fill(valor);
   await page.getByRole('button', { name: 'Publicar pedido' }).click();
   await page.waitForURL(/#\/pedido\/\d+/);

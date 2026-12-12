@@ -18,6 +18,7 @@ export interface OrderListItem {
   amountCents: number;
   state: OrderState;
   neighborhood: string;
+  photo: string | null;
   scheduledAt: number;
   expiresAt: number | null;
   side: Side;
@@ -69,6 +70,7 @@ export async function listOrders(
     amountCents: order.amountCents,
     state: order.state,
     neighborhood: order.neighborhood,
+    photo: order.photo,
     scheduledAt: order.scheduledAt,
     expiresAt: order.expiresAt,
     side: sideOf(order, user),

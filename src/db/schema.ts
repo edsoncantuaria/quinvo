@@ -54,6 +54,7 @@ export const orders = sqliteTable('orders', {
   detail: text('detail').notNull(),
   neighborhood: text('neighborhood').notNull(),
   address: text('address').notNull(),
+  photo: text('photo'),
   scheduledAt: integer('scheduled_at').notNull(),
   amountCents: integer('amount_cents').notNull(),
   state: text('state').$type<OrderState>().notNull(),

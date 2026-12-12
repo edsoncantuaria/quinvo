@@ -44,6 +44,7 @@ export interface OrderView {
   id: number;
   title: string;
   detail: string;
+  photo: string | null;
   neighborhood: string;
   address: string | null;
   scheduledAt: number;
@@ -183,6 +184,7 @@ export async function orderView(db: AppDb, order: Order, user: User): Promise<Or
     id: order.id,
     title: order.title,
     detail: order.detail,
+    photo: order.photo,
     neighborhood: order.neighborhood,
     address: knowsAddress ? order.address : null,
     scheduledAt: order.scheduledAt,

@@ -32,7 +32,7 @@ const ocupado = () =>
 
 function desenharEu() {
   novoPedido.hidden = !souCliente();
-  const papel = souCliente() ? 'Cliente · eu peço' : 'Prestador · eu faço';
+  const papel = souCliente() ? 'Cliente · pede' : 'Prestador · faz';
   eu.innerHTML = `<div class="eu-menu">
     <button type="button" class="eu-gatilho" aria-expanded="false">
       <span class="eu-selo" aria-hidden="true">${iniciais(estado.eu.name)}</span>

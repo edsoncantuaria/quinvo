@@ -11,7 +11,7 @@ const campo = (rotulo, atributos, ajuda = '') =>
 
 export function formularioNovo() {
   return `<form class="novo-form" data-form="novo">
-    ${campo('O que preciso', 'name="title" data-regra="texto" maxlength="90" autocomplete="off"')}
+    ${campo('Serviço necessário', 'name="title" data-regra="texto" maxlength="90" autocomplete="off"')}
     <label class="campo"><span>Detalhes</span><textarea name="detail" data-regra="texto" maxlength="300"></textarea></label>
     ${campo('Bairro', 'name="neighborhood" data-regra="texto" maxlength="60" autocomplete="address-level3"')}
     ${campo('Endereço do serviço', 'name="address" data-regra="texto" data-minimo="5" maxlength="120" autocomplete="street-address"', 'Só aparece para quem aceitar e pagar.')}
@@ -50,7 +50,7 @@ export function linhasLancamentos(carteira, termo) {
   if (!carteira.entries.length)
     return termo
       ? vazioBusca(termo, 'A busca olha o número do pedido e a descrição.')
-      : '<li class="vazio"><div></div><div><strong>Nenhum lançamento ainda.</strong><p>Eles aparecem quando um pedido meu for pago.</p></div></li>';
+      : '<li class="vazio"><div></div><div><strong>Nenhum lançamento ainda.</strong><p>Os lançamentos aparecem após o pagamento de um pedido.</p></div></li>';
   return carteira.entries
     .map(
       (l) =>
@@ -61,10 +61,10 @@ export function linhasLancamentos(carteira, termo) {
 
 export async function carteira(termo = '') {
   if (souCliente()) {
-    return `<div class="palco-in estreito">${cabeca('Carteira')}<div class="bloco"><h2>A carteira é de quem faz</h2><p>Quem pede paga direto na cobrança; não existe saldo guardado no meu nome.</p><div class="acoes-metade"><a class="botao botao--acao" href="#/novo">Publicar um pedido</a></div></div></div>`;
+    return `<div class="palco-in estreito">${cabeca('Carteira')}<div class="bloco"><h2>A carteira é de quem faz</h2><p>Quem pede paga direto na cobrança; não existe saldo guardado na plataforma.</p><div class="acoes-metade"><a class="botao botao--acao" href="#/novo">Publicar um pedido</a></div></div></div>`;
   }
   const { wallet } = await get(`/wallet?q=${encodeURIComponent(termo)}`);
-  return `<div class="palco-in estreito">${cabeca('Minha carteira', 'Registro contábil do que recebi e do que está reservado.')}
+  return `<div class="palco-in estreito">${cabeca('Carteira', 'Registro contábil dos valores recebidos e reservados.')}
     <div class="bloco"><div class="faixa"><div><span>Liberado</span><div class="valor">${dinheiro(wallet.releasedCents)}</div></div>
       <div><span>Reservado ${info('O que é reservado', 'Já pago pelo cliente e ainda não liberado. O Kordo não guarda dinheiro: o split do Asaas faz o repasse. Guardar saldo de cliente exige autorização regulatória.')}</span><div class="valor">${dinheiro(wallet.reservedCents)}</div></div></div>
       <label class="busca"><span class="oculto">Buscar lançamentos</span><input type="text" data-busca="carteira" placeholder="Buscar lançamentos" value="${seguro(termo)}"></label>
@@ -73,8 +73,8 @@ export async function carteira(termo = '') {
 
 export function conta() {
   const { eu } = estado;
-  const papel = souCliente() ? 'Eu peço serviços' : 'Eu faço serviços';
-  return `<div class="palco-in estreito">${cabeca('Minha conta')}<div class="bloco"><span class="estado estado--neutro">${papel}</span>
+  const papel = souCliente() ? 'Cliente' : 'Prestador';
+  return `<div class="palco-in estreito">${cabeca('Conta')}<div class="bloco"><span class="estado estado--neutro">${papel}</span>
     <h2>${seguro(eu.name)}</h2><p class="suave">${seguro(eu.email)}</p>
     <div class="acoes-metade"><a class="botao botao--acao" href="#/eventos">Eventos de pagamento</a><button type="button" class="link" data-acao="sair">Sair da conta</button></div></div></div>`;
 }
@@ -100,5 +100,5 @@ export async function eventos(termo = '') {
 }
 
 export function naoAchado() {
-  return `<div class="palco-in estreito">${cabeca('Não encontrei')}<div class="bloco"><h2>Esse pedido não está aqui</h2><p>O endereço pode estar errado, ou o recibo ainda não existe porque o serviço não terminou.</p><div class="acoes-metade"><a class="botao botao--acao" href="#/pedidos">Ver meus pedidos</a></div></div></div>`;
+  return `<div class="palco-in estreito">${cabeca('Pedido não encontrado')}<div class="bloco"><h2>Esse pedido não está aqui</h2><p>O endereço pode estar errado, ou o recibo ainda não existe porque o serviço não terminou.</p><div class="acoes-metade"><a class="botao botao--acao" href="#/pedidos">Ver pedidos</a></div></div></div>`;
 }

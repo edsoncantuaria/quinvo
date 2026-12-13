@@ -61,13 +61,13 @@ export function criarAcoes(ctx) {
     recusar: comModal(
       {
         titulo: 'Recusar este pedido?',
-        texto: 'Ele some da minha lista. Nada é cobrado e outro prestador ainda pode aceitar.',
+        texto: 'O pedido sai da lista. Nada é cobrado e outro prestador ainda pode aceitar.',
         acao: 'Recusar pedido',
       },
       async () => {
         await ctx.executar(
           () => post(`/orders/${pedido().id}/decline`),
-          'Pedido recusado. Ele saiu da minha lista.',
+          'Pedido recusado. Saiu da lista de pedidos.',
         );
         ctx.ir('#/pedidos');
       },

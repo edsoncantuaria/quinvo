@@ -5,7 +5,7 @@ const CAIXA = 'http://127.0.0.1:28797/inbox';
 
 test('cadastro: valida cada campo, cria a conta e abre o app', async ({ page }) => {
   await page.goto('/cadastro.html');
-  await page.getByRole('button', { name: 'Criar minha conta' }).click();
+  await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByText('Preencha com pelo menos 3 letras.').first()).toBeVisible();
   await expect(page.getByText('Digite um e-mail como nome@dominio.com.')).toBeVisible();
   await expect(page.getByText('Use 10 caracteres ou mais, com um número.')).toBeVisible();
@@ -18,13 +18,13 @@ test('cadastro: valida cada campo, cria a conta e abre o app', async ({ page }) 
   await page.locator('[name=password]').fill(SENHA);
   await page.locator('[name=cpf]').fill('529.982.247-24');
   await page.locator('[name=phone]').fill('(21) 98888-7777');
-  await page.getByRole('button', { name: 'Criar minha conta' }).click();
+  await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByText('Esse CPF não é válido.')).toBeVisible();
   await page.locator('[name=cpf]').fill('529.982.247-25');
-  await page.getByRole('button', { name: 'Criar minha conta' }).click();
+  await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByText('Escolha uma das duas metades.')).toBeVisible();
-  await page.getByLabel(/Eu peço/).check();
-  await page.getByRole('button', { name: 'Criar minha conta' }).click();
+  await page.getByLabel(/Pedir serviços/).check();
+  await page.getByRole('button', { name: 'Criar conta' }).click();
   await page.waitForURL(/app/);
   await expect(page.getByText('Pessoa de Teste')).toBeVisible();
   await expect(page.getByText('Nenhum pedido ainda.')).toBeVisible();

@@ -19,13 +19,13 @@ test('pedido de ponta a ponta: publicar, aceitar, pagar, concluir, receber e ava
 
   // O prestador vê o pedido sem o endereço e aceita.
   await p.goto(`/app.html#/pedido/${id}`);
-  await expect(p.getByRole('heading', { name: 'Eu topo fazer?' })).toBeVisible();
+  await expect(p.getByRole('heading', { name: 'Aceitar este pedido?' })).toBeVisible();
   await expect(p.getByText('Rua Haddock Lobo')).toHaveCount(0);
   await p.getByRole('button', { name: 'Aceitar pedido' }).click();
   await expect(p.getByRole('heading', { name: 'Aceitei. Aguardando o pagamento' })).toBeVisible();
 
   // Sem recarregar, o cliente vê as metades se encaixarem e o Pix nascer.
-  await expect(c.getByRole('heading', { name: 'Falta o meu pagamento' })).toBeVisible({
+  await expect(c.getByRole('heading', { name: 'Pagamento pendente' })).toBeVisible({
     timeout: 10_000,
   });
   await expect(c.locator('.junta').first()).toHaveAttribute('data-junta', 'fechada');

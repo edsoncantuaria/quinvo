@@ -95,11 +95,11 @@ function secaoAcao(p, souCliente, nasce) {
   if (p.state === 'open') {
     return souCliente
       ? '<h2>Ninguém aceitou ainda</h2><p class="suave">Enquanto não houver aceite, não existe cobrança.</p>'
-      : `<h2>Eu topo fazer?</h2><p class="suave">Ao aceitar, o Pix nasce para ${seguro(primeiro(p.clientName))}, com 30 minutos de prazo. Os ${dinheiro(p.split.providerCents)} são liberados quando o cliente confirmar ou após 48 h sem disputa.</p><div class="acoes-metade">${botao('aceitar', 'Aceitar pedido', 'botao--acao')}</div>`;
+      : `<h2>Aceitar este pedido?</h2><p class="suave">Ao aceitar, o Pix nasce para ${seguro(primeiro(p.clientName))}, com 30 minutos de prazo. Os ${dinheiro(p.split.providerCents)} são liberados quando o cliente confirmar ou após 48 h sem disputa.</p><div class="acoes-metade">${botao('aceitar', 'Aceitar pedido', 'botao--acao')}</div>`;
   }
   if (p.state === 'awaiting_payment') {
     if (souCliente) {
-      return `<h2>Falta o meu pagamento</h2><p class="suave">${seguro(nomeDoPrestador(p, true))} aceitou · o prazo vence em <strong class="prazo-inline" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</strong></p>${cobranca(p, nasce)}`;
+      return `<h2>Pagamento pendente</h2><p class="suave">${seguro(nomeDoPrestador(p, true))} aceitou · o prazo vence em <strong class="prazo-inline" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</strong></p>${cobranca(p, nasce)}`;
     }
     return `<h2>Aceitei. Aguardando o pagamento</h2><p class="suave">O prazo vence em</p><div class="prazo" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</div>`;
   }
@@ -109,10 +109,10 @@ function secaoAcao(p, souCliente, nasce) {
       const fim = p.current
         ? pixAberto(p.current, { nasce })
         : `<div class="acoes-metade">${botao('segunda', `Pagar ${dinheiro(resto)} e confirmar`, 'botao--acao')}</div>`;
-      return `<h2>${seguro(nomeDoPrestador(p, true))} vai fazer</h2><p class="suave">Paguei ${dinheiro(p.paidCents)}. O restante é pago quando eu confirmar o serviço.</p>${fim}`;
+      return `<h2>${seguro(nomeDoPrestador(p, true))} vai fazer</h2><p class="suave">Pago: ${dinheiro(p.paidCents)}. O restante é pago após a confirmação do serviço.</p>${fim}`;
     }
     if (souCliente && p.can.confirm) {
-      return `<h2>${seguro(primeiro(nomeDoPrestador(p, true)))} marcou como feito</h2><p class="suave">Confirme para liberar o repasse. Se eu não responder, o repasse sai em 48 h.</p><div class="acoes-metade">${botao('confirmar', 'Confirmar serviço', 'botao--acao')}${botao('disputar', 'Abrir disputa')}</div>`;
+      return `<h2>${seguro(primeiro(nomeDoPrestador(p, true)))} marcou como feito</h2><p class="suave">A confirmação libera o repasse. Sem resposta, o repasse é liberado em 48 h.</p><div class="acoes-metade">${botao('confirmar', 'Confirmar serviço', 'botao--acao')}${botao('disputar', 'Abrir disputa')}</div>`;
     }
     if (souCliente) {
       const texto = p.dates.disputedAt
@@ -122,7 +122,7 @@ function secaoAcao(p, souCliente, nasce) {
           : 'O horário está combinado e o pagamento registrado.';
       return `<h2>${seguro(nomeDoPrestador(p, true))} vai fazer</h2><p class="suave">${texto}</p>`;
     }
-    return `<h2>Serviço meu</h2>${prestadorConfirmado(p)}`;
+    return `<h2>Serviço aceito</h2>${prestadorConfirmado(p)}`;
   }
   if (p.state === 'completed') {
     return `<h2>Feito</h2><p class="suave">${souCliente ? `${seguro(nomeDoPrestador(p, true))} concluiu o serviço.` : `${dinheiro(p.split.providerCents)} liberados para mim.`}</p>${souCliente ? `<div class="acoes-metade"><a class="botao botao--acao" href="#/recibo/${p.id}">Ver recibo</a></div>` : ''}`;
@@ -149,7 +149,7 @@ function secaoDetalhes(p, souCliente) {
   return `<section class="inspetor-secao" aria-label="Detalhes do serviço">
     <h3 class="secao-titulo">Detalhes do serviço</h3>
     ${foto}<p>${seguro(p.detail)}</p>
-    <dl class="dados"><dt>${souCliente ? 'Eu peço' : 'Quem pede'}</dt><dd>${seguro(p.clientName)}</dd>${prestadorLinha}<dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd><dt>Onde</dt><dd>${seguro(p.neighborhood)}</dd>${enderecoLinha}</dl>
+    <dl class="dados"><dt>${souCliente ? 'Cliente' : 'Quem pede'}</dt><dd>${seguro(p.clientName)}</dd>${prestadorLinha}<dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd><dt>Onde</dt><dd>${seguro(p.neighborhood)}</dd>${enderecoLinha}</dl>
     ${contexto}
   </section>`;
 }

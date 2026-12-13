@@ -120,7 +120,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
   const confirmed = orderRow(nowMs, {
     id: 1031,
     title: 'Pintar um quarto de 12 m²',
-    detail: 'Paredes e teto, tinta por minha conta.',
+    detail: 'Paredes e teto, tinta incluída.',
     neighborhood: 'Vila Isabel',
     state: 'confirmed',
     amountCents: 42000,

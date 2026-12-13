@@ -62,8 +62,8 @@ export function rastro(pedido, souCliente, { semSplit = false, compacto = false 
   const nome = souCliente ? (pedido.counterpart?.name ?? 'O prestador') : pedido.clientName;
   const { providerCents, feeCents } = pedido.split;
   const regra = souCliente
-    ? `${primeiro(nome)} só recebe depois que eu confirmar o serviço, ou 48 h depois de ele marcar como feito sem disputa minha, com o valor total pago.`
-    : `Os ${dinheiro(providerCents)} são liberados para mim quando ${primeiro(nome)} confirmar o serviço, ou 48 h depois de eu marcar como feito sem disputa, com o valor total pago. Antes disso o valor fica retido.`;
+    ? `${primeiro(nome)} só recebe após a confirmação do serviço, ou 48 h depois da marcação de conclusão sem disputa, com o valor total pago.`
+    : `Os ${dinheiro(providerCents)} são liberados após a confirmação do serviço por ${primeiro(nome)}, ou 48 h depois da marcação de conclusão sem disputa, com o valor total pago. Antes disso o valor fica retido.`;
   const [cobranca, notaCobranca] = textoCobranca(pedido);
   const [repasse, notaRepasse] = textoRepasse(pedido);
   if (compacto) {

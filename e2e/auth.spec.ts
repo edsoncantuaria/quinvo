@@ -41,7 +41,7 @@ test('entrar: erro de senha não revela se o e-mail existe e sair encerra a sess
   await page.getByLabel('Senha', { exact: true }).fill('Demo-Kordo-2026');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL(/app/);
-  await page.getByRole('link', { name: 'Conta' }).first().click();
+  await page.locator('.eu-gatilho').click();
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Sair' }).click();
   await page.waitForURL(/entrar/);

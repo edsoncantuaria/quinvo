@@ -3,7 +3,7 @@ import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const PORT = 18797;
+const PORT = Number(process.env.KORDO_SHOTS_PORT ?? 18797);
 const BASE = `http://127.0.0.1:${PORT}`;
 const PERSIST = '.wrangler/shots';
 const LARGURAS = [390, 768, 1366, 1440];

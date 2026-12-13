@@ -21,7 +21,7 @@ export function novo() {
         <div class="datahora">
           <input name="scheduledAt" data-regra="futuro" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa hh:mm" aria-label="Dia e hora">
           <button type="button" class="datahora-botao" data-calendario-botao aria-label="Abrir calendário" aria-expanded="false"><span class="data-icone" aria-hidden="true"></span></button>
-          <div class="calendario" data-calendario role="dialog" aria-label="Escolher dia e hora" hidden></div>
+          <div class="calendario" data-calendario role="dialog" aria-label="Calendário" hidden></div>
         </div>
       </div>
       <div class="campo" data-foto><span>Foto do serviço (opcional)</span>

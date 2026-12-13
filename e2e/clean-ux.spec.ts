@@ -8,19 +8,20 @@ async function entrarComo(page: import('@playwright/test').Page, email: string) 
   await page.waitForURL(/app/);
 }
 
-test('clean UX: sem faixa fixa de webhook, menu do avatar, combobox com chip, gaveta Novo pedido e barra de escrow', async ({
+test('clean UX: sem rodapé fixo de webhook, status no menu do avatar, Conta na navegação, combobox com chip, gaveta Novo pedido e barra de escrow', async ({
   page,
 }) => {
   await entrarComo(page, 'marina@exemplo.com');
 
-  // Faixa de webhook não ocupa o topo; status discreto abre a gaveta sob demanda.
+  // Sem faixa nem rodapé permanente de webhook; status discreto fica no menu do avatar.
   await expect(page.locator('.ambiente')).toHaveCount(0);
-  await page.locator('.ambiente-discreto').click();
-  await expect(page.getByRole('dialog', { name: 'Detalhes técnicos' })).toBeVisible();
-  await page.getByRole('button', { name: 'Fechar' }).click();
+  await expect(page.locator('.lateral-rodape')).toHaveCount(0);
+  await expect(page.locator('.ambiente-discreto')).toHaveCount(0);
 
-  // Menu do avatar expõe Conta, Eventos e webhooks e Sair da conta.
+  // Menu do avatar expõe status dos webhooks, Conta, Eventos e webhooks e Sair da conta.
   await page.locator('.eu-gatilho').click();
+  await expect(page.locator('.eu-status')).toBeVisible();
+  await expect(page.locator('.eu-status')).toContainText('Webhooks ativos');
   await expect(page.locator('.eu-lista').getByRole('link', { name: 'Conta' })).toBeVisible();
   await expect(
     page.locator('.eu-lista').getByRole('button', { name: 'Eventos e webhooks' }),
@@ -28,7 +29,35 @@ test('clean UX: sem faixa fixa de webhook, menu do avatar, combobox com chip, ga
   await expect(
     page.locator('.eu-lista').getByRole('button', { name: 'Sair da conta' }),
   ).toBeVisible();
-  await page.locator('.eu-gatilho').click();
+
+  // "Eventos e webhooks" no menu do avatar abre a gaveta sob demanda.
+  await page.locator('.eu-lista').getByRole('button', { name: 'Eventos e webhooks' }).click();
+  await expect(page.getByRole('dialog', { name: 'Detalhes técnicos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fechar' }).click();
+
+  // Navegação padronizada com Conta também no desktop; aria-current sincronizado em conta e eventos.
+  const desktop = (page.viewportSize()?.width ?? 1440) >= 768;
+  const navAtiva = desktop ? page.locator('.lateral nav.palavras') : page.locator('nav.barra');
+  await expect(navAtiva.locator('a[data-secao="conta"]')).toBeVisible();
+  await navAtiva.locator('a[data-secao="conta"]').click();
+  await expect(page.locator('.lateral nav.palavras a[data-secao="conta"]')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(page.locator('nav.barra a[data-secao="conta"]')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.goto('/app.html#/eventos');
+  await expect(page.locator('.lateral nav.palavras a[data-secao="conta"]')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(page.locator('nav.barra a[data-secao="conta"]')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.goto('/app.html#/pedidos');
 
   // Filtro próprio (combobox) + chip removível.
   await page.locator('[data-filtro-selecao]').click();
@@ -52,4 +81,49 @@ test('clean UX: sem faixa fixa de webhook, menu do avatar, combobox com chip, ga
   await page.goto('/app.html#/pedido/1018');
   await expect(page.locator('.escrow-lado--retido')).toHaveAttribute('data-ativo', 'false');
   await expect(page.locator('.escrow-lado--liberado')).toHaveAttribute('data-ativo', 'true');
+});
+
+test('clean UX: carteira com badges clicáveis de Liberado/Reservado integrados à busca e InfoPopover', async ({
+  page,
+}) => {
+  await entrarComo(page, 'rafael@exemplo.com');
+  await page.goto('/app.html#/carteira');
+
+  await expect(page.locator('.faixa')).toHaveCount(0);
+  const badgeLiberado = page.locator('[data-acao="filtrar-carteira"][data-filtro="liberado"]');
+  const badgeReservado = page.locator('[data-acao="filtrar-carteira"][data-filtro="reservado"]');
+  await expect(badgeLiberado).toBeVisible();
+  await expect(badgeReservado).toBeVisible();
+  await expect(page.locator('.carteira-item .info summary')).toBeVisible();
+
+  const totalInicial = await page.locator('.tabela li:not(.vazio)').count();
+  expect(totalInicial).toBeGreaterThan(0);
+
+  // Filtra por Reservado.
+  await badgeReservado.click();
+  await expect(badgeReservado).toHaveAttribute('aria-pressed', 'true');
+  await expect(badgeLiberado).toHaveAttribute('aria-pressed', 'false');
+  const qtdReservado = await page.locator('.tabela li:not(.vazio)').count();
+  expect(qtdReservado).toBeGreaterThan(0);
+  await expect(page.locator('.tabela li b.estado--pago')).toHaveCount(0);
+
+  // Filtra por Liberado e valida que a busca preserva o filtro ativo.
+  await badgeLiberado.click();
+  await expect(badgeLiberado).toHaveAttribute('aria-pressed', 'true');
+  await expect(badgeReservado).toHaveAttribute('aria-pressed', 'false');
+  const qtdLiberado = await page.locator('.tabela li:not(.vazio)').count();
+  expect(qtdLiberado).toBeGreaterThan(0);
+  await expect(page.locator('.tabela li b.estado--espera')).toHaveCount(0);
+
+  const busca = page.locator('[data-busca="carteira"]');
+  await busca.fill('10');
+  await page.waitForTimeout(350);
+  await expect(page.locator('.tabela li b.estado--espera')).toHaveCount(0);
+
+  // Limpa busca e desmarca o filtro para restaurar todos os lançamentos.
+  await busca.fill('');
+  await page.waitForTimeout(350);
+  await badgeLiberado.click();
+  await expect(badgeLiberado).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.tabela li:not(.vazio)')).toHaveCount(totalInicial);
 });

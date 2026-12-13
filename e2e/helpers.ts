@@ -64,13 +64,11 @@ export async function publicarPelaTela(
 ): Promise<number> {
   await page.goto('/app.html#/novo');
   await page.getByLabel('Serviço necessário').fill(titulo);
-  await page
-    .getByLabel('Detalhes')
-    .fill('Serviço com material incluído.');
+  await page.getByLabel('Detalhes').fill('Serviço com material incluído.');
   await page.getByLabel('Bairro').fill('Tijuca');
   await page.getByLabel('Endereço do serviço').fill('Rua Haddock Lobo, 100, apto 21');
   await page.getByLabel('Dia e hora').fill(amanhaBr());
-  await page.getByLabel('Quanto proponho (R$)').fill(valor);
+  await page.getByLabel('Valor proposto (R$)').fill(valor);
   await page.getByRole('button', { name: 'Publicar pedido' }).click();
   await page.waitForURL(/#\/pedido\/\d+/);
   return Number(page.url().split('/').pop());

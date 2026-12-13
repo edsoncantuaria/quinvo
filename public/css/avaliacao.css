@@ -1,14 +1,14 @@
-/* Avaliação do serviço, na tela do recibo. Mesma gramática das formas de pagamento: faixa de opções com um lado redondo. */
+/* Avaliação do serviço, na tela do recibo: opções retas com borda fina. */
 .avaliar { margin-top: var(--e3); }
 .avaliar fieldset { border: 0; }
 .avaliar legend { font-weight: 600; }
 .avaliar legend small { font-weight: 400; color: var(--tinta-2); }
 .estrelas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: var(--e1); }
-.estrelas label { position: relative; display: grid; place-items: center; min-height: 48px; background: var(--recuo); font-weight: 800; cursor: pointer; }
-.estrelas label:last-child { border-radius: var(--d); }
+.estrelas label { position: relative; display: grid; place-items: center; min-height: 44px; background: #fff; border: 1px solid var(--traco); border-radius: 6px; font-weight: 600; cursor: pointer; }
+
 .estrelas input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.estrelas label:hover { background: #DFE1F8; }
-.estrelas label:has(:checked) { background: var(--tinta); color: #fff; }
-.estrelas label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.estrelas label:hover { background: var(--recuo); }
+.estrelas label:has(:checked) { background: var(--recuo); border-color: var(--campo); box-shadow: inset 0 -2px 0 var(--campo); }
+.estrelas label:has(:focus-visible) { outline: 2px solid var(--campo); outline-offset: 2px; }
 .duvida + .duvida { margin-top: var(--e2); }
 .duvidas form.duvida { margin-top: var(--e1); }

@@ -17,14 +17,14 @@
 <main class="porta">
 <header class="porta-topo"><a class="marca" href="index.html"><img src="img/favicon.svg" alt="" width="40" height="40">Kordo</a></header>
 <form data-form="cadastro">
-  <h1 class="porta-titulo">Qual é a minha metade?</h1>
+  <h1 class="porta-titulo">Qual é a metade?</h1>
   <div class="junta" data-junta="aberta">
-    <label class="bloco metade metade--pede escolha"><input type="radio" name="role" value="cliente"><strong>Eu peço</strong><span>Publico o que preciso e pago só depois que alguém aceitar.</span></label>
-    <label class="bloco metade metade--faz escolha"><input type="radio" name="role" value="prestador"><strong>Eu faço</strong><span>Aceito pedidos e recebo o repasse com a taxa já separada.</span></label>
+    <label class="bloco metade metade--pede escolha"><input type="radio" name="role" value="cliente"><strong>Pedir serviços</strong><span>Publicar o pedido e pagar só depois do aceite.</span></label>
+    <label class="bloco metade metade--faz escolha"><input type="radio" name="role" value="prestador"><strong>Fazer serviços</strong><span>Aceitar pedidos e receber o repasse com a taxa já separada.</span></label>
   </div>
   <p class="porta-falta" role="alert" hidden>Escolha uma das duas metades.</p>
   <div class="bloco porta-ficha"><label class="campo"><span>Nome</span><input name="name" autocomplete="name" data-regra="texto" maxlength="80"></label><label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" data-regra="email"></label><label class="campo"><span>Senha</span><input name="password" type="password" autocomplete="new-password" data-regra="senha" maxlength="128"><small>10 caracteres ou mais, com um número.</small></label><label class="campo"><span>CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" data-regra="cpf" placeholder="000.000.000-00"><small>Pedido pelo Asaas para emitir e receber cobranças.</small></label><label class="campo"><span>Celular com DDD</span><input name="phone" type="tel" autocomplete="tel" data-regra="celular" placeholder="(21) 98888-7777"></label>
-    <div class="porta-acoes"><button type="submit" class="botao botao--acao">Criar minha conta</button><a class="link" href="entrar.html">Já tenho conta</a></div></div>
+    <div class="porta-acoes"><button type="submit" class="botao botao--acao">Criar conta</button><a class="link" href="entrar.html">Já tem conta</a></div></div>
 </form>
 </main>
 <script type="module" src="js/porta.js"></script>

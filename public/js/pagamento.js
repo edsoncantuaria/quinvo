@@ -9,7 +9,7 @@ const FORMAS = [
   ['card', 'Cartão 2–12x'],
 ];
 const AJUDA_FORMAS =
-  'Pix integral: pago tudo agora, de uma vez. Metade agora: pago metade por Pix já e a outra metade só quando eu confirmar o serviço. Cartão: o valor total em 2 a 12 parcelas, na fatura hospedada pelo Asaas.';
+  'Pix integral: valor total de uma vez. Metade agora: metade por Pix no aceite e o restante após a confirmação do serviço. Cartão: valor total em 2 a 12 parcelas, na fatura hospedada pelo Asaas.';
 const botao = (acao, texto, classe = '') =>
   `<button type="button" class="botao ${classe}" data-acao="${acao}">${texto}</button>`;
 const httpSeguro = (url) => (/^https?:\/\//.test(url ?? '') ? seguro(url) : null);
@@ -30,7 +30,7 @@ export function pixAberto(cobranca, { nasce = false, total = 0 } = {}) {
   const partes =
     cobranca.kind === 'first_half' && resto > 0
       ? `<dl class="partes"><div><dt>Agora, por Pix</dt><dd>${dinheiro(cobranca.amountCents)}</dd></div><div><dt>Na conclusão</dt><dd>${dinheiro(resto)}</dd></div></dl>
-    <p class="suave">Pagamento parcial: o restante só é cobrado quando eu confirmar o serviço.</p>`
+    <p class="suave">Pagamento parcial: o restante é cobrado após a confirmação do serviço.</p>`
       : '';
   const qr = imagemQr(cobranca);
   return `<div class="pix ${qr ? '' : 'pix--sem-qr'}" ${nasce ? 'data-nasce' : ''}>${qr}
@@ -49,7 +49,7 @@ function cartao(pedido) {
     .join('');
   const fatura = httpSeguro(pedido.current?.invoiceUrl);
   const atual = `${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}${pedido.amountCents % n ? ' (aprox.)' : ''}`;
-  return `<div class="campo" data-selecao><span id="rotulo-parcelas">Em quantas parcelas eu pago</span>
+  return `<div class="campo" data-selecao><span id="rotulo-parcelas">Número de parcelas</span>
     <div class="selecao">
       <button type="button" class="selecao-botao" data-selecao-botao data-parcelas value="${n}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rotulo-parcelas"><span data-selecao-rotulo>${atual}</span><span class="selecao-seta" aria-hidden="true"></span></button>
       <ul class="selecao-lista" data-selecao-lista role="listbox" aria-labelledby="rotulo-parcelas" hidden>${opcoes}</ul>
@@ -69,5 +69,5 @@ export function cobranca(pedido, nasce) {
       : pedido.current
         ? pixAberto(pedido.current, { nasce, total: pedido.amountCents })
         : '';
-  return `<div class="formas-topo"><strong>Como eu pago</strong>${info('Sobre as formas de pagamento', AJUDA_FORMAS)}</div><fieldset class="formas"><legend class="oculto">Forma de pagamento</legend>${opcoes}</fieldset>${meio}`;
+  return `<div class="formas-topo"><strong>Forma de pagamento</strong>${info('Sobre as formas de pagamento', AJUDA_FORMAS)}</div><fieldset class="formas"><legend class="oculto">Forma de pagamento</legend>${opcoes}</fieldset>${meio}`;
 }

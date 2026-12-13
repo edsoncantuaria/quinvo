@@ -63,10 +63,10 @@ export async function publicarPelaTela(
   valor = '90,00',
 ): Promise<number> {
   await page.goto('/app.html#/novo');
-  await page.getByLabel('O que preciso').fill(titulo);
+  await page.getByLabel('Serviço necessário').fill(titulo);
   await page
     .getByLabel('Detalhes')
-    .fill('Preciso de ajuda com isto, com material por minha conta.');
+    .fill('Serviço com material incluído.');
   await page.getByLabel('Bairro').fill('Tijuca');
   await page.getByLabel('Endereço do serviço').fill('Rua Haddock Lobo, 100, apto 21');
   await page.getByLabel('Dia e hora').fill(amanhaBr());

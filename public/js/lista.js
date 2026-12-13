@@ -1,10 +1,18 @@
-// Lista lateral de pedidos, com busca e filtros por situação.
+// Lista lateral de pedidos, com busca, combobox próprio e chips removíveis.
 import { LADOS, ROTULOS, urgencia } from './format.js';
 import { dinheiro, seguro } from './ui.js';
 import { estado } from './estado.js';
 
 const lista = document.querySelector('.lista');
 const busca = document.querySelector('#busca');
+const ativos = document.querySelector('.filtros-ativos');
+const botaoFiltro = document.querySelector('[data-filtro-selecao]');
+const ROTULOS_FILTRO = {
+  todos: 'Todos',
+  abertos: 'Abertos',
+  curso: 'Em curso',
+  encerrados: 'Encerrados',
+};
 
 function item(pedido) {
   const [classe, lado] = LADOS[pedido.side];
@@ -20,16 +28,41 @@ function item(pedido) {
 function mensagemVazia() {
   if (estado.termo || estado.filtro !== 'todos') {
     const quando = estado.termo ? `com “${seguro(estado.termo)}”` : 'nesta situação';
-    return `<li class="lista-vazia">Nada ${quando}. <button class="link" data-acao="limpar">${estado.termo ? 'Limpar busca' : 'Limpar filtro'}</button></li>`;
+    return `<li class="lista-vazia">Nada ${quando}. <button type="button" class="link" data-acao="limpar">${estado.termo ? 'Limpar busca' : 'Limpar filtro'}</button></li>`;
   }
   return estado.eu.role === 'cliente'
     ? '<li class="lista-vazia">Nenhum pedido ainda. O primeiro começa em “Novo pedido”.</li>'
     : '<li class="lista-vazia">Nenhum pedido aberto agora. Eles aparecem aqui assim que alguém publica.</li>';
 }
 
+function sincronizarFiltro() {
+  if (botaoFiltro) {
+    botaoFiltro.value = estado.filtro;
+    const rotulo = botaoFiltro.querySelector('[data-selecao-rotulo]');
+    if (rotulo) rotulo.textContent = ROTULOS_FILTRO[estado.filtro] ?? 'Todos';
+    const caixa = botaoFiltro.closest('[data-selecao]');
+    caixa?.querySelectorAll('[role=option]').forEach((o) => {
+      o.setAttribute('aria-selected', String(o.dataset.valor === estado.filtro));
+    });
+  }
+  if (!ativos) return;
+  const chips = [];
+  if (estado.filtro !== 'todos') {
+    chips.push(
+      `<button type="button" class="chip-ativo" data-acao="limpar-filtro" aria-label="Remover filtro ${ROTULOS_FILTRO[estado.filtro]}">${ROTULOS_FILTRO[estado.filtro]} <span aria-hidden="true">×</span></button>`,
+    );
+  }
+  if (estado.termo) {
+    chips.push(
+      `<button type="button" class="chip-ativo" data-acao="limpar-termo" aria-label="Limpar busca">“${seguro(estado.termo)}” <span aria-hidden="true">×</span></button>`,
+    );
+  }
+  ativos.hidden = !chips.length;
+  ativos.innerHTML = chips.join('');
+}
+
 export function desenharLista() {
-  for (const chip of document.querySelectorAll('[data-filtro]'))
-    chip.setAttribute('aria-pressed', String(chip.dataset.filtro === estado.filtro));
+  sincronizarFiltro();
   lista.innerHTML = estado.pedidos.length ? estado.pedidos.map(item).join('') : mensagemVazia();
 }
 
@@ -37,4 +70,13 @@ export function limparBusca() {
   busca.value = '';
   estado.termo = '';
   estado.filtro = 'todos';
+}
+
+export function limparFiltro() {
+  estado.filtro = 'todos';
+}
+
+export function limparTermo() {
+  busca.value = '';
+  estado.termo = '';
 }

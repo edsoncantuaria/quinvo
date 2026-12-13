@@ -107,7 +107,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
   const awaiting = orderRow(nowMs, {
     id: 1039,
     title: 'Trocar resistência do chuveiro',
-    detail: 'A resistência nova já está comigo.',
+    detail: 'Resistência nova já comprada.',
     neighborhood: 'Méier',
     state: 'awaiting_payment',
     amountCents: 9000,
@@ -120,7 +120,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
   const confirmed = orderRow(nowMs, {
     id: 1031,
     title: 'Pintar um quarto de 12 m²',
-    detail: 'Paredes e teto, tinta por minha conta.',
+    detail: 'Paredes e teto, tinta incluída.',
     neighborhood: 'Vila Isabel',
     state: 'confirmed',
     amountCents: 42000,

@@ -13,18 +13,18 @@ test('metade agora: a segunda metade só é cobrada quando o cliente confirma', 
   const id = await publicarPelaTela(c, 'Pintar um quarto de 12 m²', '420,00');
   await p.goto(`/app.html#/pedido/${id}`);
   await p.getByRole('button', { name: 'Aceitar pedido' }).click();
-  await expect(c.getByRole('heading', { name: 'Falta o meu pagamento' })).toBeVisible({
+  await expect(c.getByRole('heading', { name: 'Pagamento pendente' })).toBeVisible({
     timeout: 10_000,
   });
 
   await c.getByLabel('Metade agora').check();
   await expect(c.locator('.valor').first()).toHaveText('R$ 210,00');
   await expect(
-    c.getByText('Pagamento parcial: o restante só é cobrado quando eu confirmar o serviço.'),
+    c.getByText('Pagamento parcial: o restante é cobrado após a confirmação do serviço.'),
   ).toBeVisible();
   await c.getByRole('button', { name: 'Simular pagamento recebido' }).click();
   await expect(
-    c.getByText('Paguei R$ 210,00. O restante é pago quando eu confirmar o serviço.'),
+    c.getByText('Pago: R$ 210,00. O restante é pago após a confirmação do serviço.'),
   ).toBeVisible();
   await expect(p.getByText('A confirmação é liberada quando o restante for pago.')).toBeVisible({
     timeout: 10_000,
@@ -87,11 +87,11 @@ test('cancelar e recusar pedem confirmação no modal do sistema e ficam dentro 
   await p.getByRole('button', { name: 'Recusar pedido' }).click();
   await expect(p.getByRole('alertdialog')).toBeVisible();
   await p.getByRole('button', { name: 'Voltar' }).click();
-  await expect(p.getByRole('heading', { name: 'Eu topo fazer?' })).toBeVisible();
+  await expect(p.getByRole('heading', { name: 'Aceitar este pedido?' })).toBeVisible();
   await p.locator('summary', { hasText: 'Opções' }).click();
   await p.getByRole('button', { name: 'Recusar pedido' }).click();
   await p.getByRole('alertdialog').getByRole('button', { name: 'Recusar pedido' }).click();
-  await expect(p.getByText('Pedido recusado. Ele saiu da minha lista.')).toBeVisible();
+  await expect(p.getByText('Pedido recusado. Saiu da lista de pedidos.')).toBeVisible();
 
   await c.locator('summary', { hasText: 'Opções' }).click();
   await c.getByRole('button', { name: 'Cancelar pedido' }).click();

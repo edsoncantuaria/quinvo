@@ -56,16 +56,22 @@ function textoAviso(pedido) {
 const item = (rotulo, ajuda, valor, nota = '') =>
   `<div><dt>${rotulo} ${info(`Sobre ${rotulo.toLowerCase()}`, ajuda)}</dt><dd>${valor}${nota ? `<small>${nota}</small>` : ''}</dd></div>`;
 
-/** Sem cobrança ainda não há o que rastrear. `semSplit`: o recibo já mostra a divisão. */
-export function rastro(pedido, souCliente, { semSplit = false } = {}) {
+/** Sem cobrança ainda não há o que rastrear. `compacto`: inline no inspetor (sem repetir split nem botão). */
+export function rastro(pedido, souCliente, { semSplit = false, compacto = false } = {}) {
   if (!pedido.trail.length) return '';
   const nome = souCliente ? (pedido.counterpart?.name ?? 'O prestador') : pedido.clientName;
   const { providerCents, feeCents } = pedido.split;
   const regra = souCliente
-    ? `${primeiro(nome)} só recebe depois que eu confirmar o serviço, ou 48 h depois de ele marcar como feito sem disputa minha, com o valor total pago.`
-    : `Os ${dinheiro(providerCents)} são liberados para mim quando ${primeiro(nome)} confirmar o serviço, ou 48 h depois de eu marcar como feito sem disputa, com o valor total pago. Antes disso o valor fica retido.`;
+    ? `${primeiro(nome)} só recebe após a confirmação do serviço, ou 48 h depois da marcação de conclusão sem disputa, com o valor total pago.`
+    : `Os ${dinheiro(providerCents)} são liberados após a confirmação do serviço por ${primeiro(nome)}, ou 48 h depois da marcação de conclusão sem disputa, com o valor total pago. Antes disso o valor fica retido.`;
   const [cobranca, notaCobranca] = textoCobranca(pedido);
   const [repasse, notaRepasse] = textoRepasse(pedido);
+  if (compacto) {
+    return `<section class="rastro rastro--compacto" aria-label="Rastro do pagamento">
+      <dl class="rastro-grade rastro-grade--3">${item('Cobrança', AJUDA.cobranca, cobranca, notaCobranca)}
+      ${item('Repasse', AJUDA.repasse, repasse, notaRepasse)}
+      ${item('Aviso de pagamento', AJUDA.aviso, textoAviso(pedido))}</dl></section>`;
+  }
   return `<section class="rastro" aria-label="Rastro do pagamento"><header><h2>Rastro do pagamento ${info('Regra de liberação', regra)}</h2>
     <div class="rastro-lado"><button type="button" class="botao botao--curto" data-acao="gaveta">Detalhes técnicos</button></div></header>
     <dl class="rastro-grade${semSplit ? ' rastro-grade--3' : ''}">${item('Cobrança', AJUDA.cobranca, cobranca, notaCobranca)}

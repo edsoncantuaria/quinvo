@@ -68,8 +68,8 @@ export const JUNTA = {
 };
 
 export const LADOS = {
-  pede: ['pede', 'Eu peço'],
-  faz: ['faz', 'Eu faço'],
+  pede: ['pede', 'Pede'],
+  faz: ['faz', 'Faz'],
   livre: ['livre', 'Disponível'],
 };
 

@@ -34,7 +34,7 @@ export function formularioNovo() {
         </div>
       </div>
     </div>
-    ${campo('Quanto proponho (R$)', 'name="amount" data-regra="valor" inputmode="decimal"', 'De R$ 20,00 a R$ 10.000,00.')}
+    ${campo('Valor proposto (R$)', 'name="amount" data-regra="valor" inputmode="decimal"', 'De R$ 20,00 a R$ 10.000,00.')}
     <div class="acoes-metade"><button type="submit" class="botao botao--acao botao--cheio">Publicar pedido</button></div>
   </form>`;
 }
@@ -46,12 +46,19 @@ export function novo() {
 const vazioBusca = (termo, dica) =>
   `<li class="vazio"><div></div><div><strong>Nada com “${seguro(termo)}”.</strong><p>${dica}</p><button type="button" class="botao" data-acao="limpar-busca">Limpar busca</button></div></li>`;
 
-export function linhasLancamentos(carteira, termo) {
-  if (!carteira.entries.length)
-    return termo
-      ? vazioBusca(termo, 'A busca olha o número do pedido e a descrição.')
-      : '<li class="vazio"><div></div><div><strong>Nenhum lançamento ainda.</strong><p>Os lançamentos aparecem após o pagamento de um pedido.</p></div></li>';
-  return carteira.entries
+export function linhasLancamentos(carteira, termo, filtro = estado.filtroCarteira) {
+  const filtrados = filtro
+    ? carteira.entries.filter((l) =>
+        filtro === 'reservado' ? l.kind === 'reserve' : l.kind !== 'reserve',
+      )
+    : carteira.entries;
+  if (!filtrados.length) {
+    if (termo) return vazioBusca(termo, 'A busca olha o número do pedido e a descrição.');
+    if (filtro)
+      return `<li class="vazio"><div></div><div><strong>Nenhum lançamento ${filtro === 'reservado' ? 'reservado' : 'liberado'}.</strong><p>Altere o filtro para ver os demais lançamentos.</p><button type="button" class="botao" data-acao="limpar-filtro-carteira">Mostrar todos</button></div></li>`;
+    return '<li class="vazio"><div></div><div><strong>Nenhum lançamento ainda.</strong><p>Os lançamentos aparecem após o pagamento de um pedido.</p></div></li>';
+  }
+  return filtrados
     .map(
       (l) =>
         `<li><time>${dataHora(l.at)}</time><div><strong>${seguro(l.title)}</strong><small>${seguro(l.note)}</small></div><b class="estado--${l.kind === 'reserve' ? 'espera' : 'pago'}">${dinheiro(l.amountCents)}</b></li>`,
@@ -64,11 +71,13 @@ export async function carteira(termo = '') {
     return `<div class="palco-in estreito">${cabeca('Carteira')}<div class="bloco"><h2>A carteira é de quem faz</h2><p>Quem pede paga direto na cobrança; não existe saldo guardado na plataforma.</p><div class="acoes-metade"><a class="botao botao--acao" href="#/novo">Publicar um pedido</a></div></div></div>`;
   }
   const { wallet } = await get(`/wallet?q=${encodeURIComponent(termo)}`);
+  const filtro = estado.filtroCarteira;
   return `<div class="palco-in estreito">${cabeca('Carteira', 'Registro contábil dos valores recebidos e reservados.')}
-    <div class="bloco"><div class="faixa"><div><span>Liberado</span><div class="valor">${dinheiro(wallet.releasedCents)}</div></div>
-      <div><span>Reservado ${info('O que é reservado', 'Já pago pelo cliente e ainda não liberado. O Kordo não guarda dinheiro: o split do Asaas faz o repasse. Guardar saldo de cliente exige autorização regulatória.')}</span><div class="valor">${dinheiro(wallet.reservedCents)}</div></div></div>
+    <div class="bloco"><div class="carteira-resumo" role="group" aria-label="Filtrar lançamentos por situação">
+      <button type="button" class="badge-filtro badge-filtro--pago" data-acao="filtrar-carteira" data-filtro="liberado" aria-pressed="${filtro === 'liberado'}"><span>Liberado</span><strong class="num">${dinheiro(wallet.releasedCents)}</strong></button>
+      <span class="carteira-item"><button type="button" class="badge-filtro badge-filtro--espera" data-acao="filtrar-carteira" data-filtro="reservado" aria-pressed="${filtro === 'reservado'}"><span>Reservado</span><strong class="num">${dinheiro(wallet.reservedCents)}</strong></button>${info('O que é reservado', 'Já pago pelo cliente e ainda não liberado. O Kordo não guarda dinheiro: o split do Asaas faz o repasse. Guardar saldo de cliente exige autorização regulatória.')}</span></div>
       <label class="busca"><span class="oculto">Buscar lançamentos</span><input type="text" data-busca="carteira" placeholder="Buscar lançamentos" value="${seguro(termo)}"></label>
-      <ul class="tabela">${linhasLancamentos(wallet, termo)}</ul></div></div>`;
+      <ul class="tabela">${linhasLancamentos(wallet, termo, filtro)}</ul></div></div>`;
 }
 
 export function conta() {

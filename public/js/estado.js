@@ -4,13 +4,14 @@ export const estado = {
   config: { provider: 'asaas', testEnv: false, demo: false, supportEmail: null },
   pedidos: [],
   filtro: 'todos',
+  filtroCarteira: null,
   termo: '',
   aberto: null,
   pedido: null,
   ultimoEvento: null,
 };
 
-/** Onde as cobranças acontecem, para o rodapé da lista e para a gaveta de detalhes. */
+/** Onde as cobranças acontecem, para o menu da conta e para a gaveta de detalhes. */
 export const nomeDoAmbiente = () =>
   estado.config.provider === 'stub'
     ? 'ambiente de testes'

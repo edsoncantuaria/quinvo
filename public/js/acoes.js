@@ -102,6 +102,15 @@ export function criarAcoes(ctx) {
       ctx.atualizarLista();
     },
     'limpar-busca': () => ctx.recarregarTela(''),
+    'filtrar-carteira': (alvo) => {
+      const escolhido = alvo?.dataset?.filtro ?? null;
+      estado.filtroCarteira = estado.filtroCarteira === escolhido ? null : escolhido;
+      ctx.atualizarCarteira();
+    },
+    'limpar-filtro-carteira': () => {
+      estado.filtroCarteira = null;
+      ctx.atualizarCarteira();
+    },
     pdf: () => {
       const p = pedido();
       const prestador = estado.eu.role === 'cliente' ? p.counterpart.name : estado.eu.name;

@@ -20,6 +20,12 @@ export function dataHora(ms) {
   return `${p.day}/${p.month} ${p.hour}:${p.minute}`;
 }
 
+/** "09:12" */
+export function hora(ms) {
+  const p = partes(ms, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return `${p.hour}:${p.minute}`;
+}
+
 /** "sáb, 12/12 às 10h" (com minutos só quando não são zero) */
 export function quando(ms) {
   const p = partes(ms, {

@@ -2,7 +2,7 @@
 import { ApiError, get, post } from './api.js';
 import { carregarPedido, criarAcoes } from './acoes.js';
 import { ligarFormularios } from './formularios.js';
-import { JUNTA, dataHora, iniciais, relogio, segundosAte } from './format.js';
+import { JUNTA, hora, iniciais, relogio, segundosAte } from './format.js';
 import { abrirNovoPedido, fecharNovoPedido } from './gaveta.js';
 import { desenharLista } from './lista.js';
 import { desenharPedido } from './pedido.js';
@@ -18,7 +18,6 @@ const palco = document.querySelector('.palco');
 const busca = document.querySelector('#busca');
 const eu = document.querySelector('.eu');
 const novoPedido = document.querySelector('#novo-pedido');
-const rodape = document.querySelector('.lateral-rodape');
 const SONDAGEM_MS = 3000;
 const TERMINAIS = ['completed', 'expired', 'cancelled'];
 
@@ -30,6 +29,20 @@ const ocupado = () =>
   document.activeElement?.matches('input:not([type=radio]), textarea') &&
   document.activeElement.value !== '';
 
+function textoStatusWebhooks() {
+  const nome = nomeDoAmbiente();
+  const ambiente = nome[0].toUpperCase() + nome.slice(1);
+  const detalhe = estado.ultimoEvento
+    ? `Webhooks ativos · último evento ${hora(estado.ultimoEvento)}`
+    : 'Webhooks ativos · nenhum evento ainda';
+  return `${ambiente} · ${detalhe}`;
+}
+
+function atualizarStatusWebhooks() {
+  const status = eu.querySelector('.eu-status span');
+  if (status) status.textContent = textoStatusWebhooks();
+}
+
 function desenharEu() {
   novoPedido.hidden = !souCliente();
   const papel = souCliente() ? 'Cliente · pede' : 'Prestador · faz';
@@ -40,7 +53,10 @@ function desenharEu() {
       <span class="eu-seta" aria-hidden="true"></span>
     </button>
     <div class="eu-lista" hidden>
-      <div class="eu-cabeca"><span class="eu-email">${seguro(estado.eu.email)}</span></div>
+      <div class="eu-cabeca">
+        <span class="eu-email">${seguro(estado.eu.email)}</span>
+        <span class="eu-status"><i aria-hidden="true"></i><span>${seguro(textoStatusWebhooks())}</span></span>
+      </div>
       <ul>
         <li><a href="#/conta">Conta</a></li>
         <li><button type="button" data-acao="gaveta">Eventos e webhooks</button></li>
@@ -59,26 +75,13 @@ function fecharMenuEu() {
   }
 }
 
-function desenharAmbiente() {
-  if (!rodape) return;
-  const nome = nomeDoAmbiente();
-  const ambiente = nome[0].toUpperCase() + nome.slice(1);
-  const dica = estado.ultimoEvento
-    ? `Webhooks ativos · último evento ${dataHora(estado.ultimoEvento)}`
-    : 'Webhooks ativos · nenhum evento ainda';
-  rodape.innerHTML = `<button type="button" class="ambiente-discreto" data-acao="gaveta" title="${dica}">
-    <span class="ambiente-modo"><i aria-hidden="true"></i>${ambiente}</span>
-    <span class="ambiente-detalhe">Webhooks</span>
-  </button>`;
-}
-
 async function atualizarLista() {
   const consulta = new URLSearchParams({ q: estado.termo, filter: estado.filtro });
   const [{ orders }, { events }] = await Promise.all([get(`/orders?${consulta}`), get('/events')]);
   estado.pedidos = orders;
   estado.ultimoEvento = events[0]?.at ?? null;
   desenharLista();
-  desenharAmbiente();
+  atualizarStatusWebhooks();
 }
 
 const vazio = () =>
@@ -199,6 +202,16 @@ const acoes = criarAcoes({
   ir,
   rota,
   atualizarLista,
+  atualizarCarteira: async () => {
+    const campoBusca = palco.querySelector('[data-busca="carteira"]');
+    const termo = campoBusca?.value ?? '';
+    const { wallet } = await get(`/wallet?q=${encodeURIComponent(termo)}`);
+    const lista = palco.querySelector('.tabela');
+    if (lista) lista.innerHTML = telas.linhasLancamentos(wallet, termo, estado.filtroCarteira);
+    for (const botao of palco.querySelectorAll('[data-acao="filtrar-carteira"]')) {
+      botao.setAttribute('aria-pressed', String(botao.dataset.filtro === estado.filtroCarteira));
+    }
+  },
   recarregarTela: async () => {
     busca.value = '';
     estado.termo = '';
@@ -228,7 +241,7 @@ document.addEventListener('click', (evento) => {
   fecharMenuEu();
   const menu = alvo.closest('details');
   if (menu) menu.open = false;
-  acoes[alvo.dataset.acao]();
+  acoes[alvo.dataset.acao](alvo);
 });
 
 document.addEventListener('keydown', (evento) => {
@@ -271,6 +284,7 @@ document.addEventListener('input', (evento) => {
           ? telas.linhasLancamentos(
               (await get(`/wallet?q=${encodeURIComponent(termo)}`)).wallet,
               termo,
+              estado.filtroCarteira,
             )
           : telas.linhasEventos(
               (await get(`/events?q=${encodeURIComponent(termo)}`)).events,
@@ -304,7 +318,7 @@ setInterval(() => sondar().catch(() => undefined), SONDAGEM_MS);
 
 addEventListener('offline', () =>
   avisar(
-    'Sem conexão. O que está na tela pode estar desatualizado; tento de novo quando a rede voltar.',
+    'Sem conexão. O que está na tela pode estar desatualizado; nova tentativa quando a rede voltar.',
     true,
   ),
 );

@@ -125,7 +125,7 @@ function secaoAcao(p, souCliente, nasce) {
     return `<h2>Serviço aceito</h2>${prestadorConfirmado(p)}`;
   }
   if (p.state === 'completed') {
-    return `<h2>Feito</h2><p class="suave">${souCliente ? `${seguro(nomeDoPrestador(p, true))} concluiu o serviço.` : `${dinheiro(p.split.providerCents)} liberados para mim.`}</p>${souCliente ? `<div class="acoes-metade"><a class="botao botao--acao" href="#/recibo/${p.id}">Ver recibo</a></div>` : ''}`;
+    return `<h2>Feito</h2><p class="suave">${souCliente ? `${seguro(nomeDoPrestador(p, true))} concluiu o serviço.` : `${dinheiro(p.split.providerCents)} liberados.`}</p>${souCliente ? `<div class="acoes-metade"><a class="botao botao--acao" href="#/recibo/${p.id}">Ver recibo</a></div>` : ''}`;
   }
   if (p.state === 'expired') {
     return `<h2>As metades se soltaram</h2><p class="suave">O prazo passou sem pagamento. A cobrança foi removida e não há nada a estornar.</p>${p.can.reopen ? `<div class="acoes-metade">${botao('reabrir', 'Publicar de novo', 'botao--acao')}</div>` : ''}`;

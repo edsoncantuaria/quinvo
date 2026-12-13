@@ -35,7 +35,7 @@ export class AsaasPaymentProvider implements PaymentProvider {
       });
     } catch {
       throw new PaymentProviderError(
-        'Não consegui falar com o Asaas. Nada foi cobrado; tente de novo em instantes.',
+        'Não foi possível falar com o Asaas. Nada foi cobrado; tente de novo em instantes.',
       );
     }
     if (response.ok) return (await response.json()) as T;

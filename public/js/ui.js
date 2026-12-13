@@ -4,15 +4,26 @@ export const dinheiro = (centavos) =>
 
 export const seguro = (texto) => String(texto).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function avisar(texto, erro = false) {
+export function avisar(texto, opcoes = false) {
+  const erro = typeof opcoes === 'boolean' ? opcoes : Boolean(opcoes?.erro);
+  const acao = typeof opcoes === 'object' ? opcoes?.acao : null;
   document.querySelector('.aviso')?.remove();
-  const aviso = Object.assign(document.createElement('div'), {
-    className: erro ? 'aviso erro-geral' : 'aviso',
-    textContent: texto,
-  });
+  const aviso = document.createElement('div');
+  aviso.className = erro ? 'aviso erro-geral' : 'aviso';
   aviso.setAttribute('role', erro ? 'alert' : 'status');
+  const msg = document.createElement('span');
+  msg.textContent = texto;
+  aviso.append(msg);
+  if (acao?.href) {
+    const link = document.createElement('a');
+    link.className = 'link aviso-acao';
+    link.href = acao.href;
+    link.textContent = acao.texto;
+    link.addEventListener('click', () => aviso.remove());
+    aviso.append(link);
+  }
   document.body.append(aviso);
-  setTimeout(() => aviso.remove(), 4000);
+  setTimeout(() => aviso.remove(), acao ? 6500 : 4000);
 }
 
 /** Confirmação no modal do produto (nunca confirm() nativo). Devolve true se a pessoa confirmar. */

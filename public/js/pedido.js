@@ -1,10 +1,10 @@
-// O pedido aberto: metade de quem pede, metade de quem faz.
+// Inspetor único do pedido: escrow metade/metade, ação atual, detalhes, andamento e dúvidas sem repetição.
 import { JUNTA, ROTULOS, dataHora, quando, primeiro, relogio, segundosAte } from './format.js';
 import { canalDuvidas, historicoDoCliente, reputacao } from './duvidas.js';
 import { linkDoSuporte } from './estado.js';
 import { cobranca, pixAberto } from './pagamento.js';
 import { rastro } from './rastro.js';
-import { dinheiro, info, menuOpcoes, seguro } from './ui.js';
+import { dinheiro, menuOpcoes, seguro } from './ui.js';
 
 const selo = (estado) =>
   `<span class="estado estado--${ROTULOS[estado][1]}">${ROTULOS[estado][0]}</span>`;
@@ -33,19 +33,6 @@ function passosDe(p) {
     : [...passos, ['Serviço concluído', d.completedAt, 'Feito']];
 }
 
-/** Resumo do celular: quem é a outra ponta, onde e quando, e em que passo o pedido está. */
-function resumoCelular(p, souCliente) {
-  const outro = souCliente
-    ? p.counterpart
-      ? `${p.counterpart.name} aceitou`
-      : 'Ninguém aceitou ainda'
-    : `${p.clientName} pediu`;
-  return `<section class="resumo" aria-label="Resumo do pedido"><strong>${seguro(outro)}</strong><span>${seguro(p.neighborhood)} · ${quando(p.scheduledAt)}</span>
-    <ol class="passinhos">${passosDe(p)
-      .map(([, data, curto]) => `<li class="${data ? 'feito' : ''}">${curto}</li>`)
-      .join('')}</ol></section>`;
-}
-
 function historico(p) {
   const itens = passosDe(p).map(
     ([titulo, data]) =>
@@ -54,42 +41,44 @@ function historico(p) {
   return `<ol class="linha-tempo">${itens.join('')}</ol>`;
 }
 
-function metadePede(p, souCliente, nasce) {
-  const cabeca = `<span class="lado">${souCliente ? 'Eu peço' : 'Quem pede'} · ${seguro(p.clientName)}</span>`;
-  const foto = p.photo
-    ? `<img class="pedido-foto" src="${seguro(p.photo)}" alt="Foto do serviço">`
-    : '';
-  const resumo = `${foto}<h2>${dinheiro(p.amountCents)}</h2><p>${seguro(p.detail)}</p>
-    <dl class="dados"><dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd><dt>Onde</dt><dd>${seguro(p.neighborhood)}</dd></dl>`;
-  if (souCliente && p.state === 'awaiting_payment') {
-    return `${cabeca}<h2>Falta o meu pagamento</h2><p>${seguro(p.detail)}</p>
-      <dl class="dados dados--curto"><dt>Serviço</dt><dd>${dinheiro(p.amountCents)} · ${seguro(p.neighborhood)}</dd><dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd></dl>${cobranca(p, nasce)}`;
+function notaEscrow(p) {
+  if (p.state === 'open') return 'Sem cobrança até alguém aceitar';
+  if (p.state === 'awaiting_payment') return 'Aguardando pagamento · nada retido';
+  if (p.state === 'confirmed') {
+    if (p.dates.disputedAt) return 'Retido em disputa · aguardando suporte';
+    if (p.payMode === 'half') return 'Primeira metade retida · restante na conclusão';
+    return 'Retido até confirmação ou 48 h sem disputa';
   }
-  if (souCliente && p.state === 'confirmed' && p.payMode === 'half') {
-    const resto = p.amountCents - p.paidCents;
-    const fim = p.current
-      ? pixAberto(p.current, { nasce })
-      : `<div class="acoes-metade">${botao('segunda', `Pagar ${dinheiro(resto)} e confirmar`, 'botao--acao')}</div>`;
-    return `${cabeca}${resumo}<p class="suave">Paguei ${dinheiro(p.paidCents)}. O restante é pago quando eu confirmar o serviço.</p>${fim}`;
-  }
-  if (souCliente && p.can.confirm) {
-    return `${cabeca}${resumo}<p class="suave">${seguro(primeiro(nomeDoPrestador(p, true)))} marcou como feito. Se eu não responder, o repasse sai em 48 h.</p>
-      <div class="acoes-metade">${botao('confirmar', 'Confirmar serviço', 'botao--acao')}${botao('disputar', 'Abrir disputa')}</div>`;
-  }
-  if (!souCliente && p.state === 'open')
-    return `${cabeca}${resumo}${historicoDoCliente(p.counterpart)}${canalDuvidas(p, p.clientName)}`;
-  const extra = {
-    expired: p.can.reopen ? botao('reabrir', 'Publicar de novo', 'botao--acao') : '',
-    completed: `<a class="botao botao--acao" href="#/recibo/${p.id}">Ver recibo</a>`,
-  };
-  return `${cabeca}${resumo}<div class="acoes-metade">${extra[p.state] ?? ''}</div>`;
+  if (p.state === 'completed') return 'Repasse liberado';
+  if (p.state === 'expired') return 'Cobrança removida · nada retido';
+  return 'Pedido cancelado · nada retido';
 }
 
-function dinheiroDoPrestador(p, aposConfirmar = true) {
-  const { providerCents, feeCents } = p.split;
-  const quem = seguro(primeiro(p.clientName));
-  return `<dl class="dados"><dt>Eu recebo ${info('Sobre o repasse', 'O repasse é a liberação do que foi pago para a minha carteira. Fica retido até o cliente confirmar o serviço ou 48 h passarem sem disputa.')}</dt><dd>${dinheiro(providerCents)}</dd><dt>Taxa Kordo (10%) ${info('Sobre a divisão (split)', 'A divisão (split) é combinada no próprio pagamento: 90% para mim, 10% para o Kordo, calculados sobre o valor do pedido. A tarifa do provedor, se houver, não está nesta conta.')}</dt><dd>${dinheiro(feeCents)}</dd></dl>
-    ${aposConfirmar ? `<p class="libera">Os ${dinheiro(providerCents)} são liberados quando ${quem} confirmar o serviço, ou 48 h depois de eu marcar como feito, se não houver disputa.</p>` : ''}`;
+/** Elemento de identidade: barra metade/metade do escrow (retido × liberado) com divisão 90/10. */
+function barraEscrow(p, junta) {
+  const liberadoCents = p.state === 'completed' ? p.amountCents : 0;
+  const retidoCents = p.state === 'confirmed' ? p.paidCents : 0;
+  const nivel = (c) => (!c || !p.amountCents ? '0' : c >= p.amountCents ? '100' : '50');
+  return `<section class="escrow" aria-label="Escrow do pedido">
+    <div class="escrow-topo">
+      <div class="escrow-total"><span class="lado">Escrow · divisão 90/10</span><strong class="num">${dinheiro(p.amountCents)}</strong></div>
+      <span class="escrow-nota">${notaEscrow(p)}</span>
+    </div>
+    <div class="escrow-barra junta" data-junta="${junta ?? JUNTA[p.state]}">
+      <div class="metade escrow-lado escrow-lado--retido" data-ativo="${retidoCents > 0}">
+        <div class="escrow-rotulo"><span>Retido</span><b class="num">${dinheiro(retidoCents)}</b></div>
+        <div class="escrow-trilho" aria-hidden="true"><i data-pct="${nivel(retidoCents)}"></i></div>
+      </div>
+      <div class="metade escrow-lado escrow-lado--liberado" data-ativo="${liberadoCents > 0}">
+        <div class="escrow-rotulo"><span>Liberado</span><b class="num">${dinheiro(liberadoCents)}</b></div>
+        <div class="escrow-trilho" aria-hidden="true"><i data-pct="${nivel(liberadoCents)}"></i></div>
+      </div>
+    </div>
+    <div class="escrow-split">
+      <span>Prestador (90%) <b class="num">${dinheiro(p.split.providerCents)}</b></span>
+      <span>Taxa Kordo (10%) <b class="num">${dinheiro(p.split.feeCents)}</b></span>
+    </div>
+  </section>`;
 }
 
 function prestadorConfirmado(p) {
@@ -99,32 +88,77 @@ function prestadorConfirmado(p) {
     return `<p class="suave">Marquei como feito em ${dataHora(p.dates.markedDoneAt)}. Aguardando ${seguro(primeiro(p.clientName))} confirmar; sem disputa, o repasse sai em 48 h.</p>`;
   if (p.payMode === 'half')
     return '<p class="suave">A confirmação é liberada quando o restante for pago.</p>';
-  return `<div class="acoes-metade">${botao('feito', 'Marcar como feito', 'botao--acao')}</div>${p.address ? `<dl class="dados"><dt>Endereço</dt><dd>${seguro(p.address)}</dd></dl>` : ''}`;
+  return `<div class="acoes-metade">${botao('feito', 'Marcar como feito', 'botao--acao')}</div>`;
 }
 
-function prazo(p) {
-  return `<p class="suave">O prazo vence em</p><div class="prazo" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</div>`;
+function secaoAcao(p, souCliente, nasce) {
+  if (p.state === 'open') {
+    return souCliente
+      ? '<h2>Ninguém aceitou ainda</h2><p class="suave">Enquanto não houver aceite, não existe cobrança.</p>'
+      : `<h2>Eu topo fazer?</h2><p class="suave">Ao aceitar, o Pix nasce para ${seguro(primeiro(p.clientName))}, com 30 minutos de prazo. Os ${dinheiro(p.split.providerCents)} são liberados quando o cliente confirmar ou após 48 h sem disputa.</p><div class="acoes-metade">${botao('aceitar', 'Aceitar pedido', 'botao--acao')}</div>`;
+  }
+  if (p.state === 'awaiting_payment') {
+    if (souCliente) {
+      return `<h2>Falta o meu pagamento</h2><p class="suave">${seguro(nomeDoPrestador(p, true))} aceitou · o prazo vence em <strong class="prazo-inline" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</strong></p>${cobranca(p, nasce)}`;
+    }
+    return `<h2>Aceitei. Aguardando o pagamento</h2><p class="suave">O prazo vence em</p><div class="prazo" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</div>`;
+  }
+  if (p.state === 'confirmed') {
+    if (souCliente && p.payMode === 'half') {
+      const resto = p.amountCents - p.paidCents;
+      const fim = p.current
+        ? pixAberto(p.current, { nasce })
+        : `<div class="acoes-metade">${botao('segunda', `Pagar ${dinheiro(resto)} e confirmar`, 'botao--acao')}</div>`;
+      return `<h2>${seguro(nomeDoPrestador(p, true))} vai fazer</h2><p class="suave">Paguei ${dinheiro(p.paidCents)}. O restante é pago quando eu confirmar o serviço.</p>${fim}`;
+    }
+    if (souCliente && p.can.confirm) {
+      return `<h2>${seguro(primeiro(nomeDoPrestador(p, true)))} marcou como feito</h2><p class="suave">Confirme para liberar o repasse. Se eu não responder, o repasse sai em 48 h.</p><div class="acoes-metade">${botao('confirmar', 'Confirmar serviço', 'botao--acao')}${botao('disputar', 'Abrir disputa')}</div>`;
+    }
+    if (souCliente) {
+      const texto = p.dates.disputedAt
+        ? 'Disputa aberta. O repasse fica retido até o suporte decidir.'
+        : p.dates.markedDoneAt
+          ? `${seguro(primeiro(nomeDoPrestador(p, true)))} marcou como feito em ${dataHora(p.dates.markedDoneAt)}.`
+          : 'O horário está combinado e o pagamento registrado.';
+      return `<h2>${seguro(nomeDoPrestador(p, true))} vai fazer</h2><p class="suave">${texto}</p>`;
+    }
+    return `<h2>Serviço meu</h2>${prestadorConfirmado(p)}`;
+  }
+  if (p.state === 'completed') {
+    return `<h2>Feito</h2><p class="suave">${souCliente ? `${seguro(nomeDoPrestador(p, true))} concluiu o serviço.` : `${dinheiro(p.split.providerCents)} liberados para mim.`}</p>${souCliente ? `<div class="acoes-metade"><a class="botao botao--acao" href="#/recibo/${p.id}">Ver recibo</a></div>` : ''}`;
+  }
+  if (p.state === 'expired') {
+    return `<h2>As metades se soltaram</h2><p class="suave">O prazo passou sem pagamento. A cobrança foi removida e não há nada a estornar.</p>${p.can.reopen ? `<div class="acoes-metade">${botao('reabrir', 'Publicar de novo', 'botao--acao')}</div>` : ''}`;
+  }
+  return '<h2>Pedido cancelado</h2><p class="suave">Nenhuma cobrança ficou aberta.</p>';
 }
 
-const FAZ = {
-  open: (p, souCliente) =>
-    souCliente
-      ? `<h2>Ninguém aceitou ainda</h2><p>Enquanto as metades estão separadas, não existe cobrança.</p>${canalDuvidas(p, null)}`
-      : `<h2>Eu topo fazer?</h2><p>Ao aceitar, o Pix nasce para ${seguro(primeiro(p.clientName))}, com 30 minutos de prazo.</p>${dinheiroDoPrestador(p)}<div class="acoes-metade">${botao('aceitar', 'Aceitar pedido', 'botao--acao')}</div>`,
-  awaiting_payment: (p, souCliente) =>
-    `<h2>${souCliente ? `${seguro(nomeDoPrestador(p, true))} aceitou` : 'Aceitei. Aguardando o pagamento'}</h2>${prazo(p)}${souCliente ? `${reputacao(p.counterpart)}${canalDuvidas(p, p.counterpart.name)}` : `${dinheiroDoPrestador(p)}${canalDuvidas(p, p.clientName)}`}`,
-  confirmed: (p, souCliente) =>
-    `<h2>${souCliente ? `${seguro(nomeDoPrestador(p, true))} vai fazer` : 'Serviço meu'}</h2>${
-      souCliente
-        ? `<p>${p.dates.disputedAt ? 'Disputa aberta. O repasse fica retido até o suporte decidir.' : p.dates.markedDoneAt ? `${seguro(primeiro(nomeDoPrestador(p, true)))} marcou como feito em ${dataHora(p.dates.markedDoneAt)}.` : 'O horário está combinado e o pagamento registrado.'}</p>${canalDuvidas(p, p.counterpart?.name)}`
-        : `${dinheiroDoPrestador(p)}${prestadorConfirmado(p)}${canalDuvidas(p, p.clientName)}`
-    }`,
-  completed: (p, souCliente) =>
-    `<h2>Feito</h2><p>${souCliente ? `${seguro(nomeDoPrestador(p, true))} concluiu o serviço.` : `${dinheiro(p.split.providerCents)} liberados para mim.`}</p>`,
-  expired: () =>
-    '<h2>As metades se soltaram</h2><p>O prazo passou sem pagamento. A cobrança foi removida e não há nada a estornar.</p>',
-  cancelled: () => '<h2>Pedido cancelado</h2><p>Nenhuma cobrança ficou aberta.</p>',
-};
+function secaoDetalhes(p, souCliente) {
+  const foto = p.photo
+    ? `<img class="pedido-foto" src="${seguro(p.photo)}" alt="Foto do serviço">`
+    : '';
+  const prestadorLinha =
+    souCliente && p.counterpart ? `<dt>Quem faz</dt><dd>${seguro(p.counterpart.name)}</dd>` : '';
+  const enderecoLinha = p.address ? `<dt>Endereço</dt><dd>${seguro(p.address)}</dd>` : '';
+  const contexto =
+    souCliente && p.state === 'awaiting_payment' && p.counterpart
+      ? reputacao(p.counterpart)
+      : !souCliente && p.state === 'open' && p.counterpart
+        ? historicoDoCliente(p.counterpart)
+        : '';
+  return `<section class="inspetor-secao" aria-label="Detalhes do serviço">
+    <h3 class="secao-titulo">Detalhes do serviço</h3>
+    ${foto}<p>${seguro(p.detail)}</p>
+    <dl class="dados"><dt>${souCliente ? 'Eu peço' : 'Quem pede'}</dt><dd>${seguro(p.clientName)}</dd>${prestadorLinha}<dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd><dt>Onde</dt><dd>${seguro(p.neighborhood)}</dd>${enderecoLinha}</dl>
+    ${contexto}
+  </section>`;
+}
+
+function secaoDuvidas(p, souCliente) {
+  const outro = souCliente ? (p.counterpart?.name ?? null) : p.clientName;
+  if (!p.questions.length && !(p.can.ask && outro)) return '';
+  return `<section class="inspetor-secao">${canalDuvidas(p, outro)}</section>`;
+}
 
 /** Ferramentas do modo de teste (DEMO_MODE=1), em painel próprio e rotulado. */
 function ferramentasDeTeste(p, demo) {
@@ -150,13 +184,16 @@ function opcoesDe(p) {
 }
 
 export function desenharPedido(p, { souCliente, demo, junta, nasce }) {
-  const lado = souCliente ? 'Andamento · quem faz' : 'Andamento · eu faço';
-  return `<div class="palco-in"><header class="cabeca"><a class="botao botao--voltar voltar" href="#/pedidos">Voltar aos pedidos</a>
-    <div><h1 tabindex="-1">${seguro(p.title)}</h1><p>Pedido ${p.id}</p></div>${opcoesDe(p)}</header>
-    ${resumoCelular(p, souCliente)}
-    <div class="junta-area"><div class="junta" data-junta="${junta ?? JUNTA[p.state]}">
-      <section class="bloco metade metade--pede" aria-label="Quem pede">${metadePede(p, souCliente, nasce)}</section>
-      <h2 class="separador">${souCliente ? 'Andamento do pedido' : 'Meu lado do pedido'}</h2>
-      <section class="bloco metade metade--faz" aria-label="Quem faz"><span class="lado">${lado}</span>${selo(p.state)}${FAZ[p.state](p, souCliente)}${historico(p)}</section>
-    </div></div>${rastro(p, souCliente)}${ferramentasDeTeste(p, demo)}</div>`;
+  return `<div class="palco-in estreito">
+    <header class="cabeca"><a class="botao botao--voltar voltar" href="#/pedidos">Voltar aos pedidos</a>
+      <div><h1 tabindex="-1">${seguro(p.title)}</h1><p class="cabeca-meta">Pedido ${p.id} · ${selo(p.state)}</p></div>${opcoesDe(p)}</header>
+    <article class="bloco inspetor">
+      ${barraEscrow(p, junta)}
+      <section class="inspetor-secao inspetor-acao">${secaoAcao(p, souCliente, nasce)}</section>
+      ${secaoDetalhes(p, souCliente)}
+      <section class="inspetor-secao"><h3 class="secao-titulo">Andamento</h3>${historico(p)}${rastro(p, souCliente, { compacto: true })}</section>
+      ${secaoDuvidas(p, souCliente)}
+    </article>
+    ${ferramentasDeTeste(p, demo)}
+  </div>`;
 }

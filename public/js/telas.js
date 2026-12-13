@@ -9,39 +9,38 @@ export const cabeca = (titulo, apoio = '', voltar = '#/pedidos', opcoes = '') =>
 const campo = (rotulo, atributos, ajuda = '') =>
   `<label class="campo"><span>${rotulo}</span><input ${atributos}>${ajuda ? `<small>${ajuda}</small>` : ''}</label>`;
 
-export function novo() {
-  return `<div class="palco-in">${cabeca('Novo pedido', 'Publicar não cobra nada.')}
-  <div class="junta-area"><form class="junta" data-junta="aberta" data-form="novo">
-    <div class="bloco metade metade--pede"><span class="lado">Eu peço</span>
-      ${campo('O que preciso', 'name="title" data-regra="texto" maxlength="90" autocomplete="off"')}
-      <label class="campo"><span>Detalhes</span><textarea name="detail" data-regra="texto" maxlength="300"></textarea></label>
-      ${campo('Bairro', 'name="neighborhood" data-regra="texto" maxlength="60" autocomplete="address-level3"')}
-      ${campo('Endereço do serviço', 'name="address" data-regra="texto" data-minimo="5" maxlength="120" autocomplete="street-address"', 'Só aparece para quem aceitar e pagar.')}
-      <div class="campo" data-datahora><span>Dia e hora</span>
-        <div class="datahora">
-          <input name="scheduledAt" data-regra="futuro" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa hh:mm" aria-label="Dia e hora">
-          <button type="button" class="datahora-botao" data-calendario-botao aria-label="Abrir calendário" aria-expanded="false"><span class="data-icone" aria-hidden="true"></span></button>
-          <div class="calendario" data-calendario role="dialog" aria-label="Calendário" hidden></div>
-        </div>
+export function formularioNovo() {
+  return `<form class="novo-form" data-form="novo">
+    ${campo('O que preciso', 'name="title" data-regra="texto" maxlength="90" autocomplete="off"')}
+    <label class="campo"><span>Detalhes</span><textarea name="detail" data-regra="texto" maxlength="300"></textarea></label>
+    ${campo('Bairro', 'name="neighborhood" data-regra="texto" maxlength="60" autocomplete="address-level3"')}
+    ${campo('Endereço do serviço', 'name="address" data-regra="texto" data-minimo="5" maxlength="120" autocomplete="street-address"', 'Só aparece para quem aceitar e pagar.')}
+    <div class="campo" data-datahora><span>Dia e hora</span>
+      <div class="datahora">
+        <input name="scheduledAt" data-regra="futuro" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa hh:mm" aria-label="Dia e hora">
+        <button type="button" class="datahora-botao" data-calendario-botao aria-label="Abrir calendário" aria-expanded="false"><span class="data-icone" aria-hidden="true"></span></button>
+        <div class="calendario" data-calendario role="dialog" aria-label="Calendário" hidden></div>
       </div>
-      <div class="campo" data-foto><span>Foto do serviço (opcional)</span>
-        <input type="hidden" name="photo" value="">
-        <input type="file" accept="image/jpeg,image/png,image/webp" class="oculto" tabindex="-1" aria-hidden="true">
-        <div class="foto-campo">
-          <span class="foto-previa" data-foto-previa aria-hidden="true"><span>?</span></span>
-          <div class="foto-acoes">
-            <button type="button" class="botao" data-foto-escolher>Escolher foto</button>
-            <button type="button" class="link" data-foto-remover hidden>Remover</button>
-            <small data-foto-nome>Mostra o que precisa ser feito. JPG, PNG ou WebP, até 2 MB.</small>
-          </div>
-        </div>
-      </div>
-      ${campo('Quanto proponho (R$)', 'name="amount" data-regra="valor" inputmode="decimal"', 'De R$ 20,00 a R$ 10.000,00.')}
     </div>
-    <div class="bloco metade metade--faz"><span class="lado">Quem faz</span><h2>Esperando por alguém</h2>
-      <p>Depois de publicar, o primeiro prestador que aceitar fecha o encaixe. Só então o Pix é gerado.</p>
-      <div class="acoes-metade"><button type="submit" class="botao botao--acao">Publicar pedido</button></div></div>
-  </form></div></div>`;
+    <div class="campo" data-foto><span>Foto do serviço (opcional)</span>
+      <input type="hidden" name="photo" value="">
+      <input type="file" accept="image/jpeg,image/png,image/webp" class="oculto" tabindex="-1" aria-hidden="true">
+      <div class="foto-campo">
+        <span class="foto-previa" data-foto-previa aria-hidden="true"><span>?</span></span>
+        <div class="foto-acoes">
+          <button type="button" class="botao" data-foto-escolher>Escolher foto</button>
+          <button type="button" class="link" data-foto-remover hidden>Remover</button>
+          <small data-foto-nome>Mostra o que precisa ser feito. JPG, PNG ou WebP, até 2 MB.</small>
+        </div>
+      </div>
+    </div>
+    ${campo('Quanto proponho (R$)', 'name="amount" data-regra="valor" inputmode="decimal"', 'De R$ 20,00 a R$ 10.000,00.')}
+    <div class="acoes-metade"><button type="submit" class="botao botao--acao botao--cheio">Publicar pedido</button></div>
+  </form>`;
+}
+
+export function novo() {
+  return `<div class="palco-in estreito">${cabeca('Novo pedido', 'Publicar não cobra nada.')}<div class="bloco">${formularioNovo()}</div></div>`;
 }
 
 const vazioBusca = (termo, dica) =>

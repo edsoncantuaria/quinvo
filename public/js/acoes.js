@@ -2,27 +2,40 @@
 import { get, post } from './api.js';
 import { abrirGaveta } from './gaveta.js';
 import { estado, nomeDoAmbiente } from './estado.js';
-import { limparBusca } from './lista.js';
+import { limparBusca, limparFiltro, limparTermo } from './lista.js';
 import { linhasDoRecibo } from './recibo.js';
 import { baixarPdf } from './pdf.js';
 import { avisar, confirmar } from './ui.js';
 
 const SECOES_SEM_PEDIDO = ['novo', 'carteira', 'conta', 'eventos'];
 
-/** `ctx`: executar(fn, mensagem) refaz a tela depois da ação; ir(hash) navega; rota() lê a rota atual. */
+/** `ctx`: executar(fn, mensagem, opcoes) refaz a tela depois da ação; ir(hash) navega; rota() lê a rota atual. */
 export function criarAcoes(ctx) {
   const pedido = () => estado.pedido;
-  const emPedido = (caminho, mensagem) => () =>
-    ctx.executar(() => post(`/orders/${pedido().id}/${caminho}`), mensagem);
-  const simular = (caminho, mensagem) => () =>
-    ctx.executar(() => post(`/demo/orders/${pedido().id}/${caminho}`), mensagem);
+  const emPedido = (caminho, mensagem, opcoes) => () =>
+    ctx.executar(
+      () => post(`/orders/${pedido().id}/${caminho}`),
+      mensagem,
+      typeof opcoes === 'function' ? opcoes(pedido()) : opcoes,
+    );
+  const simular = (caminho, mensagem, opcoes) => () =>
+    ctx.executar(
+      () => post(`/demo/orders/${pedido().id}/${caminho}`),
+      mensagem,
+      typeof opcoes === 'function' ? opcoes(pedido()) : opcoes,
+    );
   const comModal = (modal, fazer) => async () => {
     if (await confirmar(modal)) await fazer();
   };
+  const irRecibo = (p) => ({ acao: { texto: 'Abrir recibo', href: `#/recibo/${p.id}` } });
 
   return {
     aceitar: emPedido('accept', 'Encaixou. O Pix foi gerado para quem pediu.'),
-    confirmar: emPedido('confirm', 'Serviço confirmado. Repasse liberado e recibo disponível.'),
+    confirmar: emPedido(
+      'confirm',
+      'Serviço confirmado. Repasse liberado e recibo disponível.',
+      irRecibo,
+    ),
     feito: emPedido(
       'mark-done',
       'Marcado como feito. O repasse sai quando o cliente confirmar ou em 48 h sem disputa.',
@@ -61,7 +74,11 @@ export function criarAcoes(ctx) {
     ),
     'simular-pagamento': simular('pay', 'Pagamento recebido. Pedido confirmado.'),
     'simular-prazo': simular('expire', 'Prazo vencido. Cobrança removida.'),
-    'simular-janela': simular('window', '48 h sem disputa. Repasse liberado e recibo disponível.'),
+    'simular-janela': simular(
+      'window',
+      '48 h sem disputa. Repasse liberado e recibo disponível.',
+      irRecibo,
+    ),
     copiar: async () => {
       try {
         await navigator.clipboard.writeText(pedido().current.pixPayload);
@@ -74,6 +91,14 @@ export function criarAcoes(ctx) {
       abrirGaveta(SECOES_SEM_PEDIDO.includes(ctx.rota()[0]) ? null : pedido(), nomeDoAmbiente()),
     limpar: () => {
       limparBusca();
+      ctx.atualizarLista();
+    },
+    'limpar-filtro': () => {
+      limparFiltro();
+      ctx.atualizarLista();
+    },
+    'limpar-termo': () => {
+      limparTermo();
       ctx.atualizarLista();
     },
     'limpar-busca': () => ctx.recarregarTela(''),

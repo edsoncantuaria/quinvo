@@ -1,8 +1,9 @@
-// Rotas por hash, lista lateral, formulários e atualização ao vivo do pedido aberto.
+// Rotas por hash, lista lateral, gavetas sob demanda e atualização ao vivo do pedido aberto.
 import { ApiError, get, post } from './api.js';
 import { carregarPedido, criarAcoes } from './acoes.js';
 import { ligarFormularios } from './formularios.js';
 import { JUNTA, dataHora, iniciais, relogio, segundosAte } from './format.js';
+import { abrirNovoPedido, fecharNovoPedido } from './gaveta.js';
 import { desenharLista } from './lista.js';
 import { desenharPedido } from './pedido.js';
 import { recibo } from './recibo.js';
@@ -12,11 +13,12 @@ import { avisar, fecharFlutuantes, seguro } from './ui.js';
 import { ligarComponentes } from './componentes.js';
 
 const app = document.querySelector('.app');
+const lateral = document.querySelector('.lateral');
 const palco = document.querySelector('.palco');
 const busca = document.querySelector('#busca');
 const eu = document.querySelector('.eu');
 const novoPedido = document.querySelector('#novo-pedido');
-const faixa = document.querySelector('.ambiente');
+const rodape = document.querySelector('.lateral-rodape');
 const SONDAGEM_MS = 3000;
 const TERMINAIS = ['completed', 'expired', 'cancelled'];
 
@@ -30,18 +32,44 @@ const ocupado = () =>
 
 function desenharEu() {
   novoPedido.hidden = !souCliente();
-  const papel = souCliente() ? 'cliente · eu peço' : 'prestador · eu faço';
-  eu.innerHTML = `<span class="eu-selo" aria-hidden="true">${iniciais(estado.eu.name)}</span>
-    <div><strong>${seguro(estado.eu.name)}</strong><span>Entrei como <b>${papel}</b></span></div>`;
+  const papel = souCliente() ? 'Cliente · eu peço' : 'Prestador · eu faço';
+  eu.innerHTML = `<div class="eu-menu">
+    <button type="button" class="eu-gatilho" aria-expanded="false">
+      <span class="eu-selo" aria-hidden="true">${iniciais(estado.eu.name)}</span>
+      <span class="eu-texto"><strong>${seguro(estado.eu.name)}</strong><span>${papel}</span></span>
+      <span class="eu-seta" aria-hidden="true"></span>
+    </button>
+    <div class="eu-lista" hidden>
+      <div class="eu-cabeca"><span class="eu-email">${seguro(estado.eu.email)}</span></div>
+      <ul>
+        <li><a href="#/conta">Conta</a></li>
+        <li><button type="button" data-acao="gaveta">Eventos e webhooks</button></li>
+        <li><button type="button" class="perigo" data-acao="sair">Sair da conta</button></li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+function fecharMenuEu() {
+  const gatilho = eu.querySelector('.eu-gatilho');
+  const lista = eu.querySelector('.eu-lista');
+  if (gatilho && lista) {
+    lista.hidden = true;
+    gatilho.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function desenharAmbiente() {
+  if (!rodape) return;
   const nome = nomeDoAmbiente();
   const ambiente = nome[0].toUpperCase() + nome.slice(1);
-  const fato = estado.ultimoEvento
+  const dica = estado.ultimoEvento
     ? `Webhooks ativos · último evento ${dataHora(estado.ultimoEvento)}`
     : 'Webhooks ativos · nenhum evento ainda';
-  faixa.innerHTML = `<span class="ambiente-modo"><i aria-hidden="true"></i>${ambiente}</span><span class="ambiente-fato">${fato}</span><button type="button" class="link" data-acao="gaveta">Eventos<span class="oculto"> de pagamento</span></button>`;
+  rodape.innerHTML = `<button type="button" class="ambiente-discreto" data-acao="gaveta" title="${dica}">
+    <span class="ambiente-modo"><i aria-hidden="true"></i>${ambiente}</span>
+    <span class="ambiente-detalhe">Webhooks</span>
+  </button>`;
 }
 
 async function atualizarLista() {
@@ -53,17 +81,14 @@ async function atualizarLista() {
   desenharAmbiente();
 }
 
-const vazio =
-  () => `<div class="palco-in"><header class="cabeca"><a class="link voltar" href="#/conta">Voltar</a><div><h1 tabindex="-1">Primeiro encaixe</h1></div></header><div class="junta-area"><div class="junta" data-junta="aberta">
-  <section class="bloco metade metade--pede"><span class="lado">Eu peço</span><h2>${souCliente() ? 'Ainda não pedi nada' : 'Nenhum pedido por aqui'}</h2><p>${souCliente() ? 'Descrevo o serviço e proponho um valor. Publicar não cobra.' : 'Os pedidos abertos aparecem aqui assim que alguém publica.'}</p>${souCliente() ? '<div class="acoes-metade"><a class="botao botao--acao" href="#/novo">Criar meu primeiro pedido</a></div>' : ''}</section>
-  <section class="bloco metade metade--faz"><span class="lado">Quem faz</span><h2>Lugar vago</h2><p>Quem aceitar aparece aqui.</p></section></div></div></div>`;
+const vazio = () =>
+  `<div class="palco-in estreito"><div class="bloco vazio-estado"><h1 tabindex="-1">${souCliente() ? 'Nenhum pedido ainda' : 'Nenhum pedido aberto'}</h1><p class="suave">${souCliente() ? 'Descreva o serviço e proponha um valor. Publicar não cobra nada; o Pix só nasce quando um prestador aceita.' : 'Os pedidos abertos aparecem na lista assim que alguém publica.'}</p>${souCliente() ? '<div class="acoes-metade"><a class="botao botao--acao" href="#/novo">Novo pedido</a></div>' : ''}</div></div>`;
 
 async function desenharPalco(opcoes = {}) {
   const [secao, id] = rota();
   const pedido = estado.pedido;
   const opcao = { souCliente: souCliente(), demo: estado.config.demo, ...opcoes };
   const secoes = {
-    novo: telas.novo,
     carteira: telas.carteira,
     conta: telas.conta,
     eventos: telas.eventos,
@@ -78,6 +103,17 @@ async function desenharPalco(opcoes = {}) {
   else palco.innerHTML = pedido ? desenharPedido(pedido, opcao) : telas.naoAchado();
   ligarFormularios(palco, { recarregar, ir });
   ligarComponentes(palco);
+  if (secao === 'novo') {
+    abrirNovoPedido({
+      recarregar,
+      ir,
+      aoFechar: () => {
+        if (rota()[0] === 'novo') ir(estado.aberto ? `#/pedido/${estado.aberto}` : '#/pedidos');
+      },
+    });
+  } else {
+    fecharNovoPedido();
+  }
 }
 
 async function lerPedido(id) {
@@ -106,11 +142,12 @@ async function recarregar() {
   );
   if (!mudou) return;
   const junta = palco.querySelector('.junta');
+  if (!junta) return;
   junta.getBoundingClientRect();
   junta.dataset.junta = JUNTA[agora.state];
 }
 
-async function executar(fazer, mensagem) {
+async function executar(fazer, mensagem, opcoes) {
   try {
     await fazer();
   } catch (erro) {
@@ -120,7 +157,7 @@ async function executar(fazer, mensagem) {
     return;
   }
   await recarregar();
-  if (mensagem) avisar(mensagem);
+  if (mensagem) avisar(mensagem, opcoes);
 }
 
 function marcarNavegacao(secao) {
@@ -133,6 +170,7 @@ function marcarNavegacao(secao) {
 
 async function navegar(foco = true) {
   const [secao = 'pedidos', id] = rota();
+  if (secao !== 'novo') fecharNovoPedido();
   if ((secao === 'pedido' || secao === 'recibo') && id) estado.aberto = Number(id) || null;
   app.dataset.vista = secao === '' || secao === 'pedidos' ? 'lista' : 'detalhe';
   marcarNavegacao(secao);
@@ -140,19 +178,19 @@ async function navegar(foco = true) {
   await atualizarLista();
   if (
     !estado.aberto &&
-    !['novo', 'carteira', 'conta', 'eventos'].includes(secao) &&
+    !['carteira', 'conta', 'eventos'].includes(secao) &&
     matchMedia('(min-width: 768px)').matches
   )
     estado.aberto = estado.pedidos[0]?.id ?? null;
   estado.pedido = null;
-  if (estado.aberto && !['novo', 'carteira', 'conta', 'eventos'].includes(secao))
+  if (estado.aberto && !['carteira', 'conta', 'eventos'].includes(secao))
     await lerPedido(estado.aberto);
   desenharLista();
   await desenharPalco();
   document.querySelector('.lista [aria-current]')?.scrollIntoView({ block: 'nearest' });
   palco.scrollTop = 0;
   scrollTo(0, 0);
-  if (foco && app.dataset.vista === 'detalhe')
+  if (foco && app.dataset.vista === 'detalhe' && secao !== 'novo')
     palco.querySelector('h1')?.focus({ preventScroll: true });
 }
 
@@ -169,20 +207,40 @@ const acoes = criarAcoes({
 });
 
 document.addEventListener('click', (evento) => {
-  const chip = evento.target.closest('[data-filtro]');
-  if (chip) {
-    estado.filtro = chip.dataset.filtro;
-    atualizarLista();
+  const gatilhoEu = evento.target.closest('.eu-gatilho');
+  if (gatilhoEu) {
+    const lista = eu.querySelector('.eu-lista');
+    if (lista) {
+      const abrir = lista.hidden;
+      lista.hidden = !abrir;
+      gatilhoEu.setAttribute('aria-expanded', String(abrir));
+    }
+    return;
+  }
+  if (!evento.target.closest('.eu-menu')) fecharMenuEu();
+  const linkMenu = evento.target.closest('.eu-lista a');
+  if (linkMenu) {
+    fecharMenuEu();
     return;
   }
   const alvo = evento.target.closest('[data-acao]');
   if (!alvo) return;
+  fecharMenuEu();
   const menu = alvo.closest('details');
   if (menu) menu.open = false;
   acoes[alvo.dataset.acao]();
 });
 
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape') fecharMenuEu();
+});
+
 document.addEventListener('change', (evento) => {
+  if (evento.target.matches('[data-filtro-selecao]')) {
+    estado.filtro = evento.target.value;
+    atualizarLista();
+    return;
+  }
   const { name, value } = evento.target;
   const parcelas = evento.target.matches('[data-parcelas]');
   if (!parcelas && name !== 'forma') return;
@@ -253,6 +311,7 @@ addEventListener('offline', () =>
 addEventListener('online', () => avisar('Conexão de volta.'));
 addEventListener('hashchange', () => navegar());
 fecharFlutuantes();
+ligarComponentes(lateral);
 
 async function iniciar() {
   palco.innerHTML =

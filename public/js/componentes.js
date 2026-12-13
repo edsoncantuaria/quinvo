@@ -14,7 +14,7 @@ const fecharAoClicarFora = (raiz, fechar) => {
 
 function ligarSelecao(raiz) {
   const botao = raiz.querySelector('[data-selecao-botao]');
-  const lista = raiz.querySelector('[data-selecao-lista]');
+  const lista = raiz.querySelector('[data-selecao-lista], [data-filtro-lista]');
   if (!botao || !lista) return;
   const opcoes = [...lista.querySelectorAll('[role=option]')];
   let ativa = Math.max(

@@ -30,7 +30,7 @@ describe('cadastro', () => {
     [{ email: 'sem-arroba' }, 'Digite um e-mail como nome@dominio.com.'],
     [{ cpf: '111.111.111-11' }, 'Esse CPF não é válido.'],
     [{ phone: '2188887777' }, 'Digite o celular com DDD, como (21) 98888-7777.'],
-    [{ role: 'admin' }, 'Escolha de que lado eu entro.'],
+    [{ role: 'admin' }, 'Escolha o lado da conta.'],
     [{ name: 'Al' }, 'O nome precisa de pelo menos 3 letras.'],
   ])('recusa %j', (patch, expected) => {
     expect(message(registerSchema.safeParse({ ...base, ...patch }))).toBe(expected);

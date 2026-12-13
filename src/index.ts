@@ -45,7 +45,7 @@ app.onError((error, c) => {
   }
   console.error('Erro inesperado:', error instanceof Error ? error.message : error);
   return c.json(
-    { error: { message: 'Algo deu errado do nosso lado. Tente de novo em instantes.' } },
+    { error: { message: 'Algo deu errado no servidor. Tente de novo em instantes.' } },
     500,
   );
 });

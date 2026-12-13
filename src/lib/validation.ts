@@ -33,7 +33,7 @@ export const registerSchema = z.object({
   email: emailField,
   password: passwordField,
   role: z.enum(['cliente', 'prestador'], {
-    errorMap: () => ({ message: 'Escolha de que lado eu entro.' }),
+    errorMap: () => ({ message: 'Escolha o lado da conta.' }),
   }),
   cpf: z
     .string({ required_error: 'Digite o CPF.' })

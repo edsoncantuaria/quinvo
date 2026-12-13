@@ -107,7 +107,7 @@ export async function seedDemo(db: AppDb, nowMs = Date.now()): Promise<boolean> 
   const awaiting = orderRow(nowMs, {
     id: 1039,
     title: 'Trocar resistência do chuveiro',
-    detail: 'A resistência nova já está comigo.',
+    detail: 'Resistência nova já comprada.',
     neighborhood: 'Méier',
     state: 'awaiting_payment',
     amountCents: 9000,

@@ -19,7 +19,7 @@ Para quem pede um serviço, para quem o faz e para quem precisa ver esse fluxo f
 > [!IMPORTANT]
 > O Kordo cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Kordo não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Kordo no desktop: lista de pedidos à esquerda e, à direita, um pedido aguardando pagamento com as duas metades encaixadas e o Pix aberto" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Kordo sobre ultramar: duas metades separadas, botão rosa em D e palavras grandes Pedido Aceite Pix Divisão" width="760"></p>
 
 ## O que é
 

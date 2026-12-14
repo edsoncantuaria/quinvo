@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="public/img/favicon.svg" alt="Kordo logo: two halves that fit together" width="120">
+<img src="public/img/favicon.svg" alt="Kordo landing on ultramarine: two halves apart, pink D button and big words Pedido Aceite Pix Divisão" width="120">
 
 # Kordo
 

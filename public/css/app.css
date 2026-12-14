@@ -41,7 +41,7 @@ body.interno { --espera-claro: #B54708; background: var(--recuo); color: var(--t
 .filtros-barra .busca { min-width: 0; }
 .filtro-selecao { position: relative; }
 .filtro-botao { min-height: 44px; padding: 8px 28px 8px 10px; font-size: 13px; font-weight: 500; white-space: nowrap; }
-.filtro-selecao .selecao-seta { right: 10px; }
+.filtro-selecao .selecao-seta { right: 7px; }
 .filtro-selecao .selecao-lista { min-width: 152px; left: auto; right: 0; }
 .filtros-ativos { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip-ativo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: var(--recuo); color: var(--tinta); border: 1px solid var(--traco); border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }

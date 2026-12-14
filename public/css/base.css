@@ -104,7 +104,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* componentes próprios */
 .selecao, .datahora { position: relative; }
 .selecao-botao { width: 100%; min-height: 44px; padding: 10px 36px 10px 12px; display: flex; align-items: center; text-align: left; background: #fff; color: var(--tinta); border: 1px solid var(--traco); border-radius: 6px; cursor: pointer; }
-.selecao-seta { position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; border-right: 1.5px solid var(--tinta-2); border-bottom: 1.5px solid var(--tinta-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.selecao-seta { position: absolute; right: 11px; top: 50%; width: 14px; height: 14px; display: grid; place-items: center; color: var(--tinta-2); transform: translateY(-50%); pointer-events: none; }
+.selecao-seta svg { display: block; }
 .selecao-lista { position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow: auto; list-style: none; padding: 4px; background: #fff; color: var(--tinta); border: 1px solid var(--traco); border-radius: 6px; box-shadow: 0 4px 16px rgb(26 29 33 / .12); }
 .selecao-lista li { padding: 8px 12px; border-radius: 6px; cursor: pointer; min-height: 36px; font-variant-numeric: tabular-nums; }
 .selecao-lista li.ativa { background: var(--recuo); }

@@ -22,6 +22,7 @@
     "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply kordo-db --local --persist-to .wrangler/e2e && KORDO_PERSIST_TO=\"$PWD/.wrangler/e2e/v3\" tsx scripts/seed-demo.ts"
   },
   "dependencies": {
+    "@fontsource-variable/rethink-sans": "^5.3.1",
     "drizzle-orm": "^0.44.0",
     "hono": "^4.8.0",
     "zod": "^3.25.0"

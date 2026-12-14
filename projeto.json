@@ -1,0 +1,12 @@
+{
+  "nome": "Kordo",
+  "slug": "kordo",
+  "descricao": "Marketplace de serviços em que a cobrança Pix só nasce depois do aceite do prestador, com split automático no Asaas.",
+  "paleta": ["#2B32C8 campo-ultramar", "#FFFFFF superficie-bloco", "#ECEDFB superficie-recuada", "#14123A tinta", "#55547A tinta-secundaria", "#FFA6C9 acao-rosa", "#0E7A5F pago-verde-encaixe", "#C2437E aguardando-rosa-escuro"],
+  "fontes": ["Rethink Sans"],
+  "forma": "encaixe com lingueta e recorte semicirculares, botões em D",
+  "navegacao": "duas metades sobre campo ultramar, palavras grandes no pé, barra inferior no celular",
+  "anti_padrao": ["fundo claro genérico", "sidebar padrão", "trio clonado"],
+  "campo": "ultramar saturado chapado com blocos claros e rosa contido",
+  "layout": "Forma: encaixe com lingueta e recorte semicirculares, botões em D; Navegação: duas metades sobre campo ultramar, palavras grandes no pé, barra inferior no celular; Anti-padrão: fundo claro genérico, sidebar padrão, trio clonado; Campo: ultramar saturado chapado com blocos claros e rosa contido; animação-assinatura: metades deslizam e encaixam no aceite e só então o QR aparece, reduced-motion troca direto"
+}

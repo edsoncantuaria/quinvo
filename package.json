@@ -19,12 +19,15 @@
     "test:e2e": "playwright test",
     "build": "wrangler deploy --dry-run --outdir dist",
     "screenshots": "node scripts/screenshots.mjs",
-    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply combri-db --local --persist-to .wrangler/e2e && COMBRI_PERSIST_TO=\"$PWD/.wrangler/e2e/v3\" tsx scripts/seed-demo.ts"
+    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply combri-db --local --persist-to .wrangler/e2e && COMBRI_PERSIST_TO=\"$PWD/.wrangler/e2e/v3\" tsx scripts/seed-demo.ts",
+    "icones": "node scripts/gerar-icones.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/rethink-sans": "^5.3.1",
+    "@fontsource-variable/asap": "^5.3.1",
+    "@fontsource/asap-condensed": "^5.3.1",
     "drizzle-orm": "^0.44.0",
     "hono": "^4.8.0",
+    "lucide-static": "^1.94.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {

@@ -6,9 +6,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Alterado
 
-- Rebrand: **Tandem → Combri** (nome, marca, domínio de cookie `combri_sid`; sessões antigas invalidadas).
+- Rebrand: **Tandem → Quinvo** (nome, marca, domínio de cookie `quinvo_sid`; sessões antigas invalidadas).
 - Trio de estados semântico novo: **pago** (verde-encaixe), **aguardando** (rosa-escuro), **expirada** (cinza-ultramar).
-- Worker e D1 renomeados para **combri** / **combri-db** (ajuste pré-deploy; `wrangler.toml` atualizado).
+- Worker e D1 renomeados para **quinvo** / **quinvo-db** (ajuste pré-deploy; `wrangler.toml` atualizado).
 - Padrão de produção: `PAYMENT_PROVIDER=asaas` e `ASAAS_API_BASE=https://api.asaas.com/v3`; o sandbox só entra por URL explícita.
 - O provedor simulado só é aceito com `ALLOW_TEST_DOUBLES=1` (testes e `npm run dev:demo`); `DEMO_MODE` vem desligado.
 - Recuperação de senha: se o SMTP não estiver configurado ou recusar o envio, a resposta é 503 com mensagem clara, nunca "ok".

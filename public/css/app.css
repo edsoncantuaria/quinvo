@@ -81,7 +81,7 @@ body.interno { --espera-claro: #B54708; background: var(--recuo); color: var(--t
 .cabeca-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cabeca .voltar { display: none; }
 
-/* Inspetor único do pedido e barra metade/metade do escrow (identidade Combri). */
+/* Inspetor único do pedido e barra metade/metade do escrow (identidade Quinvo). */
 .inspetor { padding: 0; overflow: hidden; }
 .inspetor-secao { padding: 20px; border-top: 1px solid var(--traco); }
 .inspetor-secao h2 { font-size: 16px; margin-bottom: 6px; }

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 async function entrarComo(page: import('@playwright/test').Page, email: string) {
   await page.goto('/entrar.html');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Demo-Combri-2026');
+  await page.getByLabel('Senha').fill('Demo-Quinvo-2026');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL(/app/);
 }

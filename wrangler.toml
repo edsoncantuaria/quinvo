@@ -1,4 +1,4 @@
-name = "combri"
+name = "quinvo"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
@@ -14,11 +14,11 @@ not_found_handling = "404-page"
 [triggers]
 crons = ["* * * * *"]
 
-# O D1 de produção é criado com `wrangler d1 create combri-db`; cole o id impresso em `database_id`
+# O D1 de produção é criado com `wrangler d1 create quinvo-db`; cole o id impresso em `database_id`
 # (passo a passo no README). Sem `database_id`, `wrangler dev --local` e os testes usam um D1 local.
 [[d1_databases]]
 binding = "DB"
-database_name = "combri-db"
+database_name = "quinvo-db"
 migrations_dir = "migrations"
 
 # Padrões de produção. Você configura APP_URL (URL pública, https), MAIL_FROM e os segredos

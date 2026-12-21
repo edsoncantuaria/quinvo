@@ -20,4 +20,4 @@ Abra um aviso de segurança privado no GitHub (Security → Report a vulnerabili
 
 ## Fora do escopo desta versão
 
-O Combri não guarda dinheiro de ninguém. O livro-caixa de carteira é um registro contábil: guardar saldo de cliente exige autorização regulatória. Os dados de cartão são digitados na fatura hospedada pelo Asaas e nunca passam por aqui.
+O Quinvo não guarda dinheiro de ninguém. O livro-caixa de carteira é um registro contábil: guardar saldo de cliente exige autorização regulatória. Os dados de cartão são digitados na fatura hospedada pelo Asaas e nunca passam por aqui.

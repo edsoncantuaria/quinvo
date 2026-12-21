@@ -35,11 +35,11 @@ export function resetMail(
   token: string,
 ): Pick<Mail, 'subject' | 'text'> {
   return {
-    subject: 'Redefinir a senha do Combri',
+    subject: 'Redefinir a senha do Quinvo',
     text: [
       `Olá, ${name}.`,
       '',
-      'Pediram para redefinir a senha da sua conta no Combri. Abra o link abaixo em até 30 minutos; ele só funciona uma vez:',
+      'Pediram para redefinir a senha da sua conta no Quinvo. Abra o link abaixo em até 30 minutos; ele só funciona uma vez:',
       '',
       `${appUrl}/redefinir.html?token=${token}`,
       '',

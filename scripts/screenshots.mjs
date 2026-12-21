@@ -3,12 +3,12 @@ import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const PORT = Number(process.env.COMBRI_SHOTS_PORT ?? 18797);
+const PORT = Number(process.env.QUINVO_SHOTS_PORT ?? 18797);
 const BASE = `http://127.0.0.1:${PORT}`;
 const PERSIST = '.wrangler/shots';
-const LARGURAS = (process.env.COMBRI_SHOTS_WIDTHS ?? '390,768,1366,1440').split(',').map(Number);
-const SAIDA = process.env.COMBRI_SHOTS_DIR ?? 'capturas';
-const SENHA = 'Demo-Combri-2026';
+const LARGURAS = (process.env.QUINVO_SHOTS_WIDTHS ?? '390,768,1366,1440').split(',').map(Number);
+const SAIDA = process.env.QUINVO_SHOTS_DIR ?? 'capturas';
+const SENHA = 'Demo-Quinvo-2026';
 const QUEBRADO = /undefined|NaN|\[object Object\]|lorem ipsum/i;
 
 const PUBLICAS = [
@@ -35,12 +35,12 @@ const PRESTADOR = [
 
 function prepararBanco() {
   rmSync(PERSIST, { recursive: true, force: true });
-  execSync(`npx wrangler d1 migrations apply combri-db --local --persist-to ${PERSIST}`, {
+  execSync(`npx wrangler d1 migrations apply quinvo-db --local --persist-to ${PERSIST}`, {
     stdio: 'ignore',
   });
   execSync('npx tsx scripts/seed-demo.ts', {
     stdio: 'ignore',
-    env: { ...process.env, COMBRI_PERSIST_TO: `${process.cwd()}/${PERSIST}/v3` },
+    env: { ...process.env, QUINVO_PERSIST_TO: `${process.cwd()}/${PERSIST}/v3` },
   });
 }
 

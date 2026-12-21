@@ -68,7 +68,7 @@ export async function openCharge(
   const created = await deps.payments.createCharge({
     chargeId: id,
     orderId: order.id,
-    description: `Combri · pedido ${order.id}: ${order.title}`.slice(0, 500),
+    description: `Quinvo · pedido ${order.id}: ${order.title}`.slice(0, 500),
     customerId,
     walletId,
     spec,

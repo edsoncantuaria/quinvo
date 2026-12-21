@@ -6,7 +6,7 @@ export interface ChargeSpec {
   amountCents: number;
   /** O que o prestador recebe (split) nesta cobrança. */
   providerCents: number;
-  /** O que fica com o Combri nesta cobrança. */
+  /** O que fica com o Quinvo nesta cobrança. */
   feeCents: number;
   installments: number;
 }

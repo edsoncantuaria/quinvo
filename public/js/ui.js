@@ -1,4 +1,6 @@
-// Peças compartilhadas: formatação de dinheiro, avisos, modal do sistema, menus e dicas.
+// Peças compartilhadas: formatação de dinheiro, avisos, modal do sistema, menus e dicas próprios.
+import { icone } from './icones.js';
+
 export const dinheiro = (centavos) =>
   (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -45,22 +47,55 @@ export function confirmar({ titulo, texto, acao }) {
   );
 }
 
+/** Fecha um flutuante próprio (dica, menu) pelo gatilho. */
+export function fecharFlutuante(flutuante) {
+  const gatilho = flutuante.querySelector('[aria-expanded]');
+  const painel = flutuante.querySelector('[data-flutuante-painel]');
+  if (gatilho) gatilho.setAttribute('aria-expanded', 'false');
+  if (painel) painel.hidden = true;
+}
+
+/** Cliques fora e Esc fecham dicas e menus próprios; Esc devolve o foco ao gatilho. */
 export function fecharFlutuantes() {
+  const todos = () => document.querySelectorAll('[data-flutuante]');
+  const fechados = () => [...todos()].filter((f) => f.querySelector('[aria-expanded="true"]'));
   document.addEventListener('click', (evento) => {
-    for (const aberto of document.querySelectorAll('details[open]')) {
-      if (!aberto.contains(evento.target)) aberto.open = false;
+    for (const aberto of fechados()) {
+      if (!aberto.contains(evento.target)) fecharFlutuante(aberto);
     }
   });
   document.addEventListener('keydown', (evento) => {
     if (evento.key !== 'Escape') return;
-    for (const aberto of document.querySelectorAll('details[open]')) {
-      aberto.open = false;
-      aberto.querySelector('summary').focus();
+    for (const aberto of fechados()) {
+      fecharFlutuante(aberto);
+      aberto.querySelector('[aria-expanded]')?.focus();
     }
   });
 }
 
-/** Menu "Opções" igual em todas as telas de detalhe; ação destrutiva só aqui, e sempre com confirmação. */
+/** Liga os flutuantes próprios de uma raiz: botão alterna o painel; abrir um fecha os outros. */
+export function ligarFlutuantes(raiz = document) {
+  for (const flutuante of raiz.querySelectorAll('[data-flutuante]')) {
+    const gatilho = flutuante.querySelector('[aria-expanded]');
+    const painel = flutuante.querySelector('[data-flutuante-painel]');
+    if (!gatilho || !painel || gatilho.dataset.flutuanteLigado) continue;
+    gatilho.dataset.flutuanteLigado = '1';
+    gatilho.addEventListener('click', () => {
+      const abrir = painel.hidden;
+      for (const outro of fechadosEm(flutuante)) fecharFlutuante(outro);
+      painel.hidden = !abrir;
+      gatilho.setAttribute('aria-expanded', String(abrir));
+    });
+  }
+}
+
+function fechadosEm(exceto) {
+  return [...document.querySelectorAll('[data-flutuante]')]
+    .filter((f) => f !== exceto)
+    .filter((f) => f.querySelector('[aria-expanded="true"]'));
+}
+
+/** Menu "Opções" próprio, igual em todas as telas de detalhe; ação destrutiva só aqui, e sempre com confirmação. */
 export function menuOpcoes(itens) {
   const linhas = itens
     .map(
@@ -72,8 +107,11 @@ export function menuOpcoes(itens) {
         }</li>`,
     )
     .join('');
-  return `<details class="menu"><summary class="botao">Opções</summary><ul>${linhas}</ul></details>`;
+  return `<span class="menu" data-flutuante><button type="button" class="botao" aria-expanded="false" aria-haspopup="true"><span data-icone="ellipsis" aria-hidden="true"></span>Opções</button>
+    <ul data-flutuante-painel hidden>${linhas}</ul></span>`;
 }
 
+/** Dica própria (botão + painel sob demanda; sem details/summary e sem title nativo). */
 export const info = (rotulo, texto) =>
-  `<details class="info"><summary aria-label="${rotulo}"></summary><p>${texto}</p></details>`;
+  `<span class="dica" data-flutuante><button type="button" class="dica-botao" aria-expanded="false" aria-label="${seguro(rotulo)}">${icone('info', 'ico-16')}</button>
+    <span class="dica-painel" data-flutuante-painel hidden role="note">${texto}</span></span>`;

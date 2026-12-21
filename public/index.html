@@ -3,67 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2B32C8">
+<meta name="theme-color" content="#1E3A4C">
 <title>Quinvo · O Pix só nasce quando alguém aceita</title>
-<meta name="description" content="Marketplace de serviços em que a cobrança Pix só nasce quando um prestador aceita o pedido.">
+<meta name="description" content="Marketplace de serviços em que a cobrança Pix só nasce quando um prestador aceita o pedido. Prazo de 30 minutos, repasse dividido pelo Asaas.">
 <meta property="og:title" content="Quinvo · O Pix só nasce quando alguém aceita">
-<meta property="og:description" content="Pedido, aceite, Pix e repasse dividido. Sem aceite, sem cobrança.">
+<meta property="og:description" content="Pedido, aceite, Pix, execução, confirmação e repasse dividido. Sem aceite, sem cobrança.">
 <meta property="og:image" content="img/og.png">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fontes/rethink-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/asap-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/asap-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-<a class="pular" href="#depois">Pular a animação</a>
-<header class="topo">
-  <a class="marca" href="index.html"><img src="img/favicon.svg" alt="" width="40" height="40">Quinvo</a>
+<a class="pular" href="#regra">Pular para a demonstração</a>
+<header class="faixa topo">
+  <a class="marca" href="index.html"><img src="img/favicon.svg" alt="" width="28" height="28">Quinvo</a>
   <nav class="topo-links" aria-label="Acesso"><a class="link" href="cadastro.html">Para prestadores</a><a class="link" href="entrar.html">Entrar</a></nav>
 </header>
-<main>
-  <section class="trilho" aria-label="Como um pedido vira pagamento">
-    <div class="palco-lp" data-passo="0">
-      <div class="falas">
-        <div class="fala" data-fala="0">
-          <h1>O Pix só nasce quando alguém aceita.</h1>
-          <p>Pedir um serviço não cobra nada.</p>
-          <div class="fala-acoes"><a class="botao botao--acao" href="cadastro.html">Novo pedido</a><a class="botao" href="app.html">Entrar no app</a></div>
-          <details class="info fala-info"><summary aria-label="Como o valor é dividido"></summary><p>Split automático pelo Asaas: 90% para quem faz e 10% para o Quinvo, liberados quando quem pediu confirma o serviço ou após 48 h sem disputa.</p></details>
-        </div>
-        <div class="fala" data-fala="1"><h2>Alguém aceitou.</h2><p>As duas metades se encontram e o Pix aparece, com 30 minutos de prazo.</p></div>
-        <div class="fala" data-fala="2"><h2>O Pix caiu.</h2><p>O Asaas avisa por webhook. Aviso repetido não conta duas vezes.</p></div>
-        <div class="fala" data-fala="3"><h2>Confirmado, dinheiro dividido.</h2><p>Quem pediu confirma o serviço, ou 48 h passam sem disputa. Então R$ 162,00 vão para quem fez e R$ 18,00 de taxa, antes da tarifa do Asaas.</p></div>
-      </div>
-      <figure class="cena">
-        <figcaption>Exemplo de pedido · role para ver o encaixe</figcaption>
-        <div class="junta" data-junta="aberta">
-          <div class="bloco metade metade--pede">
-            <span class="lado">Quem pede · Marina</span>
-            <p class="cena-titulo">Montar guarda-roupa de seis portas</p>
-            <p class="valor">R$&nbsp;180,00</p>
-            <p class="cena-nota" data-quando="0">Publicado. Nenhuma cobrança.</p>
-            <div class="cena-pix" data-quando="1"><img src="img/qr-demo-inteiro.svg" width="120" height="120" alt="Ilustração do QR Pix"><span class="estado estado--espera">Pagar em até 29:41</span></div>
-            <p class="estado estado--pago" data-quando="2 3">Pagamento confirmado</p>
-          </div>
-          <div class="bloco metade metade--faz">
-            <span class="lado">Quem faz</span>
-            <div data-quando="0"><p class="cena-titulo">Lugar vago</p><p class="cena-nota">Esperando um prestador.</p></div>
-            <div data-quando="1 2 3"><p class="cena-titulo">Rafael Nogueira</p><p class="cena-nota">Aceitou o pedido.</p></div>
-            <p class="estado estado--espera" data-quando="1">Aguardando o Pix</p>
-            <p class="estado estado--pago" data-quando="2">Horário confirmado</p>
-            <div data-quando="3"><p class="cena-nota">Recebe</p><p class="valor">R$&nbsp;162,00</p></div>
-          </div>
-        </div>
-      </figure>
-      <ol class="passos" aria-hidden="true"><li>Pedido</li><li>Aceite</li><li>Pix</li><li>Divisão</li></ol>
+<main id="conteudo">
+
+  <section class="mesa" aria-label="Como um pedido vira pagamento">
+    <div class="mesa-texto">
+      <h1>O Pix só nasce quando alguém aceita.</h1>
+      <p>Publicar um pedido não cobra nada. A cobrança só existe depois que um prestador aceita — e se ninguém pagar a tempo, ela desaparece sozinha.</p>
+      <div class="mesa-acoes"><a class="botao botao--acao" href="cadastro.html">Criar pedido</a><a class="botao" href="app.html">Abrir o sistema</a></div>
     </div>
+    <figure class="mesa-eixo">
+      <figcaption class="eixo-rotulo">O acordo, do pedido ao repasse</figcaption>
+      <ol class="eixo" data-etapa="0">
+        <div class="eixo-fio" aria-hidden="true"><i data-eixo-fio></i></div>
+        <li class="eixo-ponto" data-eixo="0"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Pedido</span><span class="eixo-nota">Publicado. Nada cobrado.</span></li>
+        <li class="eixo-ponto" data-eixo="1"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Aceite</span><span class="eixo-nota">Um prestador aceita.</span></li>
+        <li class="eixo-ponto" data-eixo="2"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Pix</span><span class="eixo-nota">QR com 30 min de prazo.</span></li>
+        <li class="eixo-ponto" data-eixo="3"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Execução</span><span class="eixo-nota">Serviço no dia marcado.</span></li>
+        <li class="eixo-ponto" data-eixo="4"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Confirmação</span><span class="eixo-nota">Ou 48 h sem disputa.</span></li>
+        <li class="eixo-ponto" data-eixo="5"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Repasse</span><span class="eixo-nota">90/10 pelo Asaas.</span></li>
+      </ol>
+      <div class="eixo-controles">
+        <button type="button" class="botao botao--acao" data-eixo-avancar>Avançar o exemplo</button>
+        <button type="button" class="botao" data-eixo-reiniciar hidden>Começar de novo</button>
+      </div>
+    </figure>
   </section>
 
-  <section class="secao falha" id="depois">
-    <h2>E se o Pix não for pago?</h2>
-    <div class="junta solta" data-junta="fechada">
-      <div class="bloco metade metade--pede"><span class="estado estado--falha">Expirado</span><p class="grande">O prazo vence sozinho.</p><p class="suave">A cobrança é removida. Nada para estornar.</p></div>
-      <div class="bloco metade metade--faz"><span class="estado estado--neutro">Prestador liberado</span><p class="grande">Ninguém fica preso.</p><p class="suave">Quem pediu pode publicar de novo.</p></div>
+  <section class="foto-faixa" aria-label="Um ofício em serviço">
+    <figure>
+      <img src="img/oficio-em-servico.jpg" width="1600" height="908" alt="Eletricista concentrado, consertando um motor na porta de uma oficina de enrolamentos em São Paulo" loading="lazy">
+      <figcaption>Fotografia: Wilfredor · Wikimedia Commons · CC BY-SA 4.0</figcaption>
+    </figure>
+  </section>
+
+  <section class="secao" id="regra">
+    <h2>A regra, num pedido de exemplo</h2>
+    <p class="apoio">Demonstração rotulada com valores fictícios — nada aqui cobra de verdade.</p>
+    <div class="prova" data-prova-passo="0">
+      <article class="bloco prova-pedido">
+        <span class="lado">Pedido de exemplo</span>
+        <p class="prova-titulo">Montar guarda-roupa de seis portas</p>
+        <dl class="dados prova-dados">
+          <dt>Quem pede</dt><dd>Marina</dd>
+          <dt>Valor</dt><dd><strong class="num prova-valor">R$&nbsp;180,00</strong></dd>
+          <dt>Quando</dt><dd>Sábado, 10:00</dd>
+          <dt>Onde</dt><dd>Bairro Santa Cecília</dd>
+        </dl>
+        <div class="prova-modos" role="group" aria-label="Forma de pagamento do exemplo">
+          <label class="prova-modo"><input type="radio" name="prova-modo" value="inteiro" checked><span>Pix inteiro</span></label>
+          <label class="prova-modo"><input type="radio" name="prova-modo" value="metade"><span>Metade agora</span></label>
+          <label class="prova-modo"><input type="radio" name="prova-modo" value="cartao"><span>Cartão 12x</span></label>
+        </div>
+        <p class="prova-saida" data-prova-saida aria-live="polite">Publicado. Nenhuma cobrança existe neste passo.</p>
+        <div class="prova-acoes">
+          <button type="button" class="botao botao--acao" data-prova="aceitar">Aceitar pedido</button>
+          <button type="button" class="botao botao--acao" data-prova="pagar" hidden>Pagar com Pix</button>
+          <button type="button" class="botao botao--acao" data-prova="confirmar" hidden>Confirmar serviço</button>
+          <button type="button" class="botao" data-prova="expirar" hidden>E se ninguém pagar?</button>
+          <button type="button" class="botao" data-prova="reiniciar" hidden>Recomeçar o exemplo</button>
+          <button type="button" class="botao" data-prova="recibo" hidden>Ver recibo de exemplo</button>
+        </div>
+      </article>
+      <aside class="bloco prova-leitura">
+        <span class="lado">O que acontece agora</span>
+        <ol class="prova-linha" data-prova-linha>
+          <li data-passo="0" class="atual"><strong>Pedido publicado.</strong> <span>Nenhuma cobrança existe: sem aceite, não há o que pagar.</span></li>
+          <li data-passo="1"><strong>Prestador aceitou.</strong> <span>O Pix nasce com 30 minutos de prazo.</span></li>
+          <li data-passo="2"><strong>Pagamento confirmado.</strong> <span>O valor fica reservado até a confirmação do serviço.</span></li>
+          <li data-passo="3"><strong>Acordo cumprido.</strong> <span>R$ 162,00 para quem fez e R$ 18,00 de taxa, antes da tarifa do Asaas.</span></li>
+        </ol>
+        <p class="prova-expira" data-prova-expira hidden><strong>O prazo venceu sem pagamento.</strong> A cobrança é removida e o pedido volta para a lista. Nada a estornar: quem pediu não pagou, quem fez não gastou.</p>
+      </aside>
     </div>
   </section>
 
@@ -78,18 +106,61 @@
       <div class="fatia fatia--agora"><span>Agora</span><strong data-agora>R$ 180,00</strong></div>
       <div class="fatia fatia--depois"><span data-rotulo>Depois</span><strong data-depois>nada</strong></div>
     </div>
-    <p class="apoio">No cartão, de 2 a 12 parcelas, na fatura do Asaas.</p>
+    <p class="apoio">No cartão, de 2 a 12 parcelas, na fatura do Asaas. A metade agora deixa o restante para a confirmação do serviço.</p>
+  </section>
+
+  <section class="secao duvidas-lp">
+    <h2>Perguntas diretas</h2>
+    <ul class="faq">
+      <li class="faq-item" data-flutuante-faq>
+        <button type="button" class="faq-gatilho" aria-expanded="false"><span>O Quinvo é uma instituição de pagamento?</span><span class="faq-seta" data-icone="chevron-down" aria-hidden="true"></span></button>
+        <div class="faq-corpo" hidden>Não. Cobranças, Pix e repasses correm pelo Asaas, um gateway de pagamento. O Quinvo organiza o pedido, o aceite, a confirmação e o recibo do acordo.</div>
+      </li>
+      <li class="faq-item" data-flutuante-faq>
+        <button type="button" class="faq-gatilho" aria-expanded="false"><span>E se o Pix não for pago em 30 minutos?</span><span class="faq-seta" data-icone="chevron-down" aria-hidden="true"></span></button>
+        <div class="faq-corpo" hidden>A cobrança expira e é removida, e o pedido volta para a lista dos prestadores. Não há valor a estornar: ninguém pagou.</div>
+      </li>
+      <li class="faq-item" data-flutuante-faq>
+        <button type="button" class="faq-gatilho" aria-expanded="false"><span>Quando o prestador recebe?</span><span class="faq-seta" data-icone="chevron-down" aria-hidden="true"></span></button>
+        <div class="faq-corpo" hidden>Na confirmação do serviço por quem pediu, ou 48 horas depois sem disputa. O Asaas divide na hora: 90% para quem fez e 10% de taxa do Quinvo, antes da tarifa do gateway.</div>
+      </li>
+      <li class="faq-item" data-flutuante-faq>
+        <button type="button" class="faq-gatilho" aria-expanded="false"><span>E se o serviço não acontecer como combinado?</span><span class="faq-seta" data-icone="chevron-down" aria-hidden="true"></span></button>
+        <div class="faq-corpo" hidden>A disputa aberta por quem pediu segura o repasse até o suporte decidir. A disputa não devolve nem paga nada por si: só congela a liberação.</div>
+      </li>
+      <li class="faq-item" data-flutuante-faq>
+        <button type="button" class="faq-gatilho" aria-expanded="false"><span>O recibo serve como documento fiscal?</span><span class="faq-seta" data-icone="chevron-down" aria-hidden="true"></span></button>
+        <div class="faq-corpo" hidden>Não. O recibo do Quinvo comprova o acordo e o pagamento entre as partes. Não substitui nota fiscal.</div>
+      </li>
+    </ul>
   </section>
 
   <section class="secao fim">
-    <h2>Qual é a metade?</h2>
-    <div class="junta" data-junta="aberta" data-fim>
-      <a class="bloco metade metade--pede porta-lp" href="cadastro.html"><strong>Pedir serviços</strong><span>Criar um pedido</span></a>
-      <a class="bloco metade metade--faz porta-lp" href="cadastro.html"><strong>Fazer serviços</strong><span>Aceitar pedidos</span></a>
+    <div class="junta fim-portas">
+      <a class="bloco porta-lp" href="cadastro.html"><strong>Pedir serviços</strong><span>Criar um pedido</span></a>
+      <a class="bloco porta-lp" href="cadastro.html"><strong>Fazer serviços</strong><span>Aceitar pedidos</span></a>
     </div>
-    <footer><span>Quinvo · pagamentos por Pix e cartão, via Asaas</span><a class="link" href="app.html">Abrir o Quinvo</a></footer>
   </section>
 </main>
+<footer class="faixa pe">
+  <span>Quinvo · pagamentos por Pix e cartão, via Asaas</span>
+  <span>Fotografia: Wilfredor · Wikimedia Commons · CC BY-SA 4.0</span>
+  <a class="link" href="app.html">Abrir o Quinvo</a>
+</footer>
+<dialog class="modal recibo-exemplo" data-recibo-modal aria-labelledby="recibo-exemplo-titulo">
+  <h2 id="recibo-exemplo-titulo">Recibo de exemplo</h2>
+  <dl class="dados">
+    <dt>Acordo</dt><dd>Montar guarda-roupa de seis portas</dd>
+    <dt>Pedido</dt><dd>nº 000 · demonstração</dd>
+    <dt>Pago por</dt><dd>Marina</dd>
+    <dt>Recebido por</dt><dd>Rafael Nogueira</dd>
+    <dt>Valor pago</dt><dd class="num">R$ 180,00</dd>
+    <dt>Repasse</dt><dd class="num">R$ 162,00 (90%)</dd>
+    <dt>Taxa Quinvo</dt><dd class="num">R$ 18,00 (10%)</dd>
+  </dl>
+  <p class="apoio">Documento de demonstração, sem valor legal nem fiscal.</p>
+  <form method="dialog" class="acoes"><button class="botao" value="fechar" autofocus>Fechar</button></form>
+</dialog>
 <script src="js/landing.js" defer></script>
 </body>
 </html>

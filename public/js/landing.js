@@ -1,51 +1,133 @@
-// Landing: o scroll escolhe o passo (vai e volta); as metades se soltam e se fecham.
-const palco = document.querySelector('.palco-lp');
-const trilho = document.querySelector('.trilho');
-const cena = palco.querySelector('.junta');
+// Landing: o eixo do acordo avança por clique (não por rolagem) e a prova da regra
+// acompanha o exemplo; reduced-motion mostra cada estado direto, sem animação.
+import { hidratarIcones } from './icones.js';
 
-function aplicar(passo) {
-  if (palco.dataset.pronto === String(passo)) return;
-  palco.dataset.pronto = passo;
-  palco.dataset.passo = passo;
-  cena.dataset.junta = passo === 0 ? 'aberta' : 'fechada';
-  for (const item of palco.querySelectorAll('[data-quando]'))
-    item.hidden = !item.dataset.quando.split(' ').includes(String(passo));
+hidratarIcones();
+const eixo = document.querySelector('.eixo');
+const fio = eixo?.querySelector('[data-eixo-fio]');
+const pontos = [...(eixo?.querySelectorAll('.eixo-ponto') ?? [])];
+const avancar = document.querySelector('[data-eixo-avancar]');
+const reiniciarEixo = document.querySelector('[data-eixo-reiniciar]');
+const FIM_EIXO = pontos.length - 1;
+let etapa = 0;
+
+function pintarEixo() {
+  fio.style.width = `${(etapa / FIM_EIXO) * 100}%`;
+  pontos.forEach((ponto, i) => {
+    ponto.classList.toggle('feito', i <= etapa);
+    ponto.classList.toggle('atual', i === etapa);
+  });
+  avancar.hidden = etapa === FIM_EIXO;
+  reiniciarEixo.hidden = etapa !== FIM_EIXO;
 }
+avancar?.addEventListener('click', () => {
+  etapa = Math.min(FIM_EIXO, etapa + 1);
+  pintarEixo();
+});
+reiniciarEixo?.addEventListener('click', () => {
+  etapa = 0;
+  pintarEixo();
+});
+pintarEixo();
 
-function aoRolar() {
-  const caixa = trilho.getBoundingClientRect();
-  const curso = caixa.height - innerHeight;
-  const avanco = Math.min(1, Math.max(0, -caixa.top / curso));
-  aplicar(Math.min(3, Math.floor(avanco * 4)));
+// Prova da regra real: um pedido de exemplo passa pelos mesmos estados do produto.
+const prova = document.querySelector('[data-prova-passo]');
+const saida = document.querySelector('[data-prova-saida]');
+const linha = document.querySelector('[data-prova-linha]');
+const expira = document.querySelector('[data-prova-expira]');
+const b = (nome) => prova.querySelector(`[data-prova="${nome}"]`);
+const modos = [...prova.querySelectorAll('input[name="prova-modo"]')];
+const passoAtual = () => Number(prova.dataset.provaPasso);
+const rotuloModo = () => {
+  const modo = modos.find((m) => m.checked)?.value ?? 'inteiro';
+  return { inteiro: 'Pagar R$ 180,00 com Pix', metade: 'Pagar R$ 90,00 (metade)', cartao: 'Pagar no cartão, 12x' }[modo];
+};
+const saidaDe = (passo) => {
+  if (passo === 0) return 'Publicado. Nenhuma cobrança existe neste passo.';
+  const modo = modos.find((m) => m.checked)?.value ?? 'inteiro';
+  if (passo === 1) return `Pix gerado com 30 minutos de prazo (exemplo). Forma escolhida: ${rotuloModo().toLowerCase()}.`;
+  if (passo === 2)
+    return modo === 'metade'
+      ? 'Primeira metade paga (R$ 90,00) e reservada. O restante entra na confirmação do serviço.'
+      : modo === 'cartao'
+        ? 'Pagamento no cartão registrado pelo Asaas (exemplo), reservado até a confirmação.'
+        : 'R$ 180,00 pagos e reservados até a confirmação do serviço.';
+  return 'Acordo cumprido: R$ 162,00 para quem fez e R$ 18,00 de taxa (10%), antes da tarifa do Asaas.';
+};
+function pintarProva() {
+  const passo = passoAtual();
+  prova.dataset.provaPasso = String(passo);
+  b('aceitar').hidden = passo !== 0;
+  b('pagar').hidden = passo !== 1;
+  b('pagar').textContent = rotuloModo();
+  b('confirmar').hidden = passo !== 2;
+  b('expirar').hidden = passo !== 1;
+  b('recibo').hidden = passo !== 3;
+  b('reiniciar').hidden = passo !== 3 && !prova.dataset.expirado;
+  saida.textContent = prova.dataset.expirado
+    ? 'O prazo venceu sem pagamento: a cobrança foi removida e o pedido volta para a lista. Nada a estornar.'
+    : saidaDe(passo);
+  for (const item of linha.querySelectorAll('li')) {
+    item.classList.toggle('atual', !prova.dataset.expirado && Number(item.dataset.passo) === passo);
+  }
+  expira.hidden = !prova.dataset.expirado;
 }
+b('aceitar')?.addEventListener('click', () => {
+  prova.dataset.provaPasso = '1';
+  pintarProva();
+});
+b('pagar')?.addEventListener('click', () => {
+  prova.dataset.provaPasso = '2';
+  pintarProva();
+});
+b('confirmar')?.addEventListener('click', () => {
+  prova.dataset.provaPasso = '3';
+  pintarProva();
+});
+b('expirar')?.addEventListener('click', () => {
+  prova.dataset.expirado = '1';
+  pintarProva();
+});
+b('reiniciar')?.addEventListener('click', () => {
+  delete prova.dataset.expirado;
+  prova.dataset.provaPasso = '0';
+  pintarProva();
+});
+modos.forEach((modo) => modo.addEventListener('change', pintarProva));
+pintarProva();
 
-addEventListener('scroll', aoRolar, { passive: true });
-addEventListener('resize', aoRolar);
-aoRolar();
-
-// Seções seguintes: expiração separa; o convite final junta.
-const solta = document.querySelector('.solta');
-const fim = document.querySelector('[data-fim]');
-const observar = (alvo, dentro, fora) =>
-  new IntersectionObserver(
-    ([e]) => {
-      alvo.dataset.junta = e.isIntersecting ? dentro : fora;
-    },
-    { threshold: 0.6 },
-  ).observe(alvo);
-observar(solta, 'rompida', 'fechada');
-observar(fim, 'fechada', 'aberta');
-
+// Formas de pagamento: as fatias agora/depois mudam com o segmentado.
 const VALORES = {
   inteiro: ['R$ 180,00', 'Depois', 'nada'],
   metade: ['R$ 90,00', 'Na conclusão', 'R$ 90,00'],
   cartao: ['12x R$ 15,00', 'Total no cartão', 'R$ 180,00'],
 };
 const fatias = document.querySelector('.fatias');
-document.querySelector('.modos').addEventListener('change', (e) => {
+document.querySelector('.modos')?.addEventListener('change', (e) => {
   const [agora, rotulo, depois] = VALORES[e.target.value];
   fatias.dataset.modo = e.target.value;
   fatias.querySelector('[data-agora]').textContent = agora;
   fatias.querySelector('[data-rotulo]').textContent = rotulo;
   fatias.querySelector('[data-depois]').textContent = depois;
 });
+
+// FAQ próprio: botão + painel, um aberto por vez.
+for (const item of document.querySelectorAll('[data-flutuante-faq]')) {
+  const gatilho = item.querySelector('.faq-gatilho');
+  const corpo = item.querySelector('.faq-corpo');
+  gatilho.addEventListener('click', () => {
+    const abrir = corpo.hidden;
+    for (const outro of document.querySelectorAll('[data-flutuante-faq]')) {
+      if (outro !== item) {
+        outro.querySelector('.faq-corpo').hidden = true;
+        outro.querySelector('.faq-gatilho').setAttribute('aria-expanded', 'false');
+      }
+    }
+    corpo.hidden = !abrir;
+    gatilho.setAttribute('aria-expanded', String(abrir));
+  });
+}
+
+// Recibo de exemplo em modal próprio.
+const modal = document.querySelector('[data-recibo-modal]');
+b('recibo')?.addEventListener('click', () => modal.showModal());

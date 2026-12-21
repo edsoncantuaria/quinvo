@@ -1,6 +1,8 @@
 // Componentes próprios: seleção (listbox), calendário com hora e foto do serviço.
 // Nada de select, datetime-local ou botão de arquivo nativos visíveis.
-import { avisar, seguro } from './ui.js';
+import { hidratarIcones } from './icones.js';
+import { icone } from './icones.js';
+import { avisar, ligarFlutuantes, seguro } from './ui.js';
 
 const fecharAoClicarFora = (raiz, fechar) => {
   const fora = (e) => {
@@ -12,53 +14,14 @@ const fecharAoClicarFora = (raiz, fechar) => {
   document.addEventListener('mousedown', fora);
 };
 
-/* Chevron de estado com morph de mola (sem bundler: equivalente à mão, sem CDN).
-   Fechado/aberto seguem o aria-expanded do botão; reduced-motion troca direto. */
-function morphChevron(botao, seta, tamanho, espessura) {
-  seta.innerHTML =
-    '<svg width="' + tamanho + '" height="' + tamanho + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + espessura + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  const caminho = seta.querySelector('path');
-  let t = botao.getAttribute('aria-expanded') === 'true' ? 1 : 0;
-  let velocidade = 0;
-  let quadro = 0;
-  const pintar = () => {
-    caminho.setAttribute('d', 'm6 ' + (9 + 6 * t) + ' 6 ' + (6 - 12 * t) + ' 6 ' + (12 * t - 6));
-  };
-  pintar();
-  new MutationObserver(() => {
-    const alvo = botao.getAttribute('aria-expanded') === 'true' ? 1 : 0;
-    cancelAnimationFrame(quadro);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      t = alvo;
-      velocidade = 0;
-      pintar();
-      return;
-    }
-    let anterior = performance.now();
-    const passo = (agora) => {
-      const dt = Math.min(0.032, (agora - anterior) / 1000);
-      anterior = agora;
-      velocidade += (320 * (alvo - t) - 26 * velocidade) * dt;
-      t += velocidade * dt;
-      pintar();
-      if (Math.abs(alvo - t) > 0.001 || Math.abs(velocidade) > 0.01) {
-        quadro = requestAnimationFrame(passo);
-      } else {
-        t = alvo;
-        velocidade = 0;
-        pintar();
-      }
-    };
-    quadro = requestAnimationFrame(passo);
-  }).observe(botao, { attributes: true, attributeFilter: ['aria-expanded'] });
-}
-
+/* Chevron de estado: ícone do pacote, e o estado aberto/fechado vem do aria-expanded
+   (a rotação é só CSS; reduced-motion troca direto). */
 function ligarSelecao(raiz) {
   const botao = raiz.querySelector('[data-selecao-botao]');
   const lista = raiz.querySelector('[data-selecao-lista], [data-filtro-lista]');
   if (!botao || !lista) return;
   const seta = botao.querySelector('.selecao-seta');
-  if (seta) morphChevron(botao, seta, 14, 2.6);
+  if (seta && !seta.firstChild) seta.innerHTML = icone('chevron-down');
   const opcoes = [...lista.querySelectorAll('[role=option]')];
   let ativa = Math.max(
     0,
@@ -276,6 +239,8 @@ function ligarFoto(raiz) {
 }
 
 export function ligarComponentes(raiz) {
+  hidratarIcones(raiz);
+  ligarFlutuantes(raiz);
   raiz.querySelectorAll('[data-selecao]').forEach(ligarSelecao);
   raiz.querySelectorAll('[data-datahora]').forEach(ligarDataHora);
   raiz.querySelectorAll('[data-foto]').forEach(ligarFoto);

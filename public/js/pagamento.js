@@ -54,7 +54,7 @@ function cartao(pedido) {
       <button type="button" class="selecao-botao" data-selecao-botao data-parcelas value="${n}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rotulo-parcelas"><span data-selecao-rotulo>${atual}</span><span class="selecao-seta" aria-hidden="true"></span></button>
       <ul class="selecao-lista" data-selecao-lista role="listbox" aria-labelledby="rotulo-parcelas" hidden>${opcoes}</ul>
     </div></div>
-    <p class="suave">Total de ${dinheiro(pedido.amountCents)} em ${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}. Os dados do cartão são digitados na fatura hospedada pelo Asaas; o Kordo não os vê.</p>
+    <p class="suave">Total de ${dinheiro(pedido.amountCents)} em ${n}x de ${dinheiro(Math.round(pedido.amountCents / n))}. Os dados do cartão são digitados na fatura hospedada pelo Asaas; o Combri não os vê.</p>
     <div class="acoes-metade">${fatura ? `<a class="botao botao--acao" href="${fatura}" target="_blank" rel="noopener noreferrer">Abrir fatura do cartão</a>` : ''}</div>`;
 }
 

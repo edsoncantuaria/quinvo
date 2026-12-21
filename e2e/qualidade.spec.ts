@@ -110,7 +110,7 @@ for (const rota of PUBLICAS) {
 async function entrarComo(page: Page, email: string) {
   await page.goto('/entrar.html');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill('Demo-Kordo-2026');
+  await page.getByLabel('Senha').fill('Demo-Combri-2026');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL(/app/);
 }

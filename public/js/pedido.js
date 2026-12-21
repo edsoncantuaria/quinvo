@@ -76,7 +76,7 @@ function barraEscrow(p, junta) {
     </div>
     <div class="escrow-split">
       <span>Prestador (90%) <b class="num">${dinheiro(p.split.providerCents)}</b></span>
-      <span>Taxa Kordo (10%) <b class="num">${dinheiro(p.split.feeCents)}</b></span>
+      <span>Taxa Combri (10%) <b class="num">${dinheiro(p.split.feeCents)}</b></span>
     </div>
   </section>`;
 }

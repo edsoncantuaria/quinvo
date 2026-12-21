@@ -11,7 +11,7 @@ vi.mock('../../src/mail/socket', async () => {
 const SMTP = {
   SMTP_HOST: 'smtp.teste',
   SMTP_SECURITY: 'none',
-  MAIL_FROM: 'Kordo <t@kordo.invalid>',
+  MAIL_FROM: 'Combri <t@combri.invalid>',
 };
 const account = {
   name: 'Marina Duarte',

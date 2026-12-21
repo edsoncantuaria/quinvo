@@ -6,11 +6,11 @@ const AJUDA = {
   cobranca:
     'A cobrança só existe depois que um prestador aceita o pedido. Se o prazo de 30 minutos vence sem pagamento, ela é removida e não há nada a estornar.',
   split:
-    'A divisão (split) é combinada no próprio pagamento: 90% do valor vai para a carteira de quem faz e 10% fica com o Kordo. O Kordo não guarda dinheiro de ninguém.',
+    'A divisão (split) é combinada no próprio pagamento: 90% do valor vai para a carteira de quem faz e 10% fica com o Combri. O Combri não guarda dinheiro de ninguém.',
   repasse:
     'O repasse é a liberação do que foi pago para quem fez o serviço. Sai quando o cliente confirma, ou 48 h depois de o prestador marcar como feito, se não houver disputa.',
   aviso:
-    'O Asaas avisa o Kordo por uma chamada automática (webhook) quando o pagamento acontece. Só então o pedido passa a confirmado. Os detalhes ficam em Detalhes técnicos.',
+    'O Asaas avisa o Combri por uma chamada automática (webhook) quando o pagamento acontece. Só então o pedido passa a confirmado. Os detalhes ficam em Detalhes técnicos.',
 };
 
 const ultimaPaga = (pedido) => pedido.trail.filter((c) => c.status === 'paid').at(-1);
@@ -75,7 +75,7 @@ export function rastro(pedido, souCliente, { semSplit = false, compacto = false 
   return `<section class="rastro" aria-label="Rastro do pagamento"><header><h2>Rastro do pagamento ${info('Regra de liberação', regra)}</h2>
     <div class="rastro-lado"><button type="button" class="botao botao--curto" data-acao="gaveta">Detalhes técnicos</button></div></header>
     <dl class="rastro-grade${semSplit ? ' rastro-grade--3' : ''}">${item('Cobrança', AJUDA.cobranca, cobranca, notaCobranca)}
-    ${semSplit ? '' : item('Divisão (split)', AJUDA.split, `${dinheiro(providerCents)} + ${dinheiro(feeCents)}`, 'Prestador 90% · Kordo 10%')}
+    ${semSplit ? '' : item('Divisão (split)', AJUDA.split, `${dinheiro(providerCents)} + ${dinheiro(feeCents)}`, 'Prestador 90% · Combri 10%')}
     ${item('Repasse', AJUDA.repasse, repasse, notaRepasse)}
     ${item('Aviso de pagamento', AJUDA.aviso, textoAviso(pedido))}</dl></section>`;
 }

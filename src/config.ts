@@ -11,7 +11,7 @@ export const MIN_INSTALLMENTS = 2;
 export const MAX_INSTALLMENTS = 12;
 
 export const MIN_PASSWORD_LENGTH = 10;
-export const SESSION_COOKIE = 'kordo_sid';
+export const SESSION_COOKIE = 'combri_sid';
 
 /** Limites por janela, só nas rotas sensíveis. */
 export const RATE_LIMITS = {

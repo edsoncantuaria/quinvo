@@ -75,7 +75,7 @@ test('pedido de ponta a ponta: publicar, aceitar, pagar, concluir, receber e ava
   await expect(c.getByText('5 de 5 · “Pontual e caprichoso.”')).toBeVisible();
   const download = c.waitForEvent('download');
   await c.getByRole('button', { name: 'Baixar PDF' }).click();
-  expect((await download).suggestedFilename()).toBe(`recibo-kordo-${id}.pdf`);
+  expect((await download).suggestedFilename()).toBe(`recibo-combri-${id}.pdf`);
   await cliente.context.close();
   await prestador.context.close();
 });

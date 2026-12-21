@@ -28,7 +28,7 @@ export class StubPaymentProvider implements PaymentProvider {
     }
     return {
       externalId,
-      pixPayload: `KORDO-DEMONSTRACAO-${request.orderId}-${request.spec.kind.toUpperCase()}-NAO-PAGAVEL`,
+      pixPayload: `COMBRI-DEMONSTRACAO-${request.orderId}-${request.spec.kind.toUpperCase()}-NAO-PAGAVEL`,
       qrImage: null,
       invoiceUrl: null,
     };

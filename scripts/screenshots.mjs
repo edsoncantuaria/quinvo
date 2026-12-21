@@ -3,11 +3,12 @@ import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const PORT = Number(process.env.KORDO_SHOTS_PORT ?? 18797);
+const PORT = Number(process.env.COMBRI_SHOTS_PORT ?? 18797);
 const BASE = `http://127.0.0.1:${PORT}`;
 const PERSIST = '.wrangler/shots';
-const LARGURAS = [390, 768, 1366, 1440];
-const SENHA = 'Demo-Kordo-2026';
+const LARGURAS = (process.env.COMBRI_SHOTS_WIDTHS ?? '390,768,1366,1440').split(',').map(Number);
+const SAIDA = process.env.COMBRI_SHOTS_DIR ?? 'capturas';
+const SENHA = 'Demo-Combri-2026';
 const QUEBRADO = /undefined|NaN|\[object Object\]|lorem ipsum/i;
 
 const PUBLICAS = [
@@ -34,12 +35,12 @@ const PRESTADOR = [
 
 function prepararBanco() {
   rmSync(PERSIST, { recursive: true, force: true });
-  execSync(`npx wrangler d1 migrations apply kordo-db --local --persist-to ${PERSIST}`, {
+  execSync(`npx wrangler d1 migrations apply combri-db --local --persist-to ${PERSIST}`, {
     stdio: 'ignore',
   });
   execSync('npx tsx scripts/seed-demo.ts', {
     stdio: 'ignore',
-    env: { ...process.env, KORDO_PERSIST_TO: `${process.cwd()}/${PERSIST}/v3` },
+    env: { ...process.env, COMBRI_PERSIST_TO: `${process.cwd()}/${PERSIST}/v3` },
   });
 }
 
@@ -70,11 +71,11 @@ async function capturar(page, url, arquivo) {
   const texto = await page.evaluate(() => document.body.innerText);
   if (QUEBRADO.test(texto))
     throw new Error(`Texto quebrado em ${url}: ${QUEBRADO.exec(texto)?.[0]}`);
-  await page.screenshot({ path: `capturas/${arquivo}.png` });
+  await page.screenshot({ path: `${SAIDA}/${arquivo}.png` });
 }
 
 prepararBanco();
-mkdirSync('capturas', { recursive: true });
+mkdirSync(SAIDA, { recursive: true });
 const servidor = spawn(
   'npx',
   [
@@ -135,7 +136,7 @@ try {
     }
   }
   await navegador.close();
-  process.stdout.write(`Capturas gravadas em capturas/ (${LARGURAS.join(', ')}).\n`);
+  process.stdout.write(`Capturas gravadas em ${SAIDA}/ (${LARGURAS.join(', ')}).\n`);
 } finally {
   encerrar();
 }

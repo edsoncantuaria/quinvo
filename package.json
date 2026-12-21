@@ -1,14 +1,14 @@
 {
-  "name": "kordo",
+  "name": "combri",
   "version": "1.0.0",
   "private": true,
-  "description": "Kordo — marketplace de serviços em que a cobrança Pix só nasce depois que um prestador aceita o pedido, com split Asaas. Cloudflare Workers + D1 + Hono.",
+  "description": "Combri — marketplace de serviços em que a cobrança Pix só nasce depois que um prestador aceita o pedido, com split Asaas. Cloudflare Workers + D1 + Hono.",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --local --port 18795",
     "dev:demo": "wrangler dev --local --port 18795 --var APP_URL:http://127.0.0.1:18795 --var PAYMENT_PROVIDER:stub --var ALLOW_TEST_DOUBLES:1 --var DEMO_MODE:1",
-    "db:migrate:local": "wrangler d1 migrations apply kordo-db --local",
+    "db:migrate:local": "wrangler d1 migrations apply combri-db --local",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -19,7 +19,7 @@
     "test:e2e": "playwright test",
     "build": "wrangler deploy --dry-run --outdir dist",
     "screenshots": "node scripts/screenshots.mjs",
-    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply kordo-db --local --persist-to .wrangler/e2e && KORDO_PERSIST_TO=\"$PWD/.wrangler/e2e/v3\" tsx scripts/seed-demo.ts"
+    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply combri-db --local --persist-to .wrangler/e2e && COMBRI_PERSIST_TO=\"$PWD/.wrangler/e2e/v3\" tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "@fontsource-variable/rethink-sans": "^5.3.1",

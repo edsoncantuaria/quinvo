@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/img/favicon.svg" alt="Kordo landing on ultramarine: two halves apart, pink D button and big words Pedido Aceite Pix Divisão" width="120">
+<img src="public/img/favicon.svg" alt="Combri landing on ultramarine: two halves apart, pink D button and big words Pedido Aceite Pix Divisão" width="120">
 
-# Kordo
+# Combri
 
 **A services marketplace where the Pix charge is only created after a provider accepts the order, with automatic split on Asaas.**
 
@@ -17,9 +17,9 @@ For people who book a service, people who do it, and anyone who needs to see thi
 </div>
 
 > [!IMPORTANT]
-> Kordo charges through **Asaas** (production by default). Every real charge needs your own Asaas account, a configured webhook and SMTP; see [Configuration](#configuration) and [Deploy](#deploy). Kordo never holds anyone's money; the "wallet" is an accounting ledger and does not replace regulatory authorization. Creating the provider's Asaas subaccount currently sends only name, email, CPF and phone: Asaas production may require more data (address, income) and then refuses the first accept with a clear error (see Roadmap in the Portuguese README).
+> Combri charges through **Asaas** (production by default). Every real charge needs your own Asaas account, a configured webhook and SMTP; see [Configuration](#configuration) and [Deploy](#deploy). Combri never holds anyone's money; the "wallet" is an accounting ledger and does not replace regulatory authorization. Creating the provider's Asaas subaccount currently sends only name, email, CPF and phone: Asaas production may require more data (address, income) and then refuses the first accept with a clear error (see Roadmap in the Portuguese README).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Kordo on desktop: order list on the left and, on the right, an order waiting for payment with the Pix open" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Combri on desktop: order list on the left and, on the right, an order waiting for payment with the Pix open" width="760"></p>
 
 ## What it is
 
@@ -71,7 +71,7 @@ Copy `.dev.vars.example` to `.dev.vars` for local runs; in production use `wrang
 | `ASAAS_API_KEY`                                                         | secret       | none (required)            | Asaas panel, Integrações, API key of the matching environment.                                                                                                          |
 | `ASAAS_WEBHOOK_TOKEN`                                                   | secret       | none (required)            | You choose it (`openssl rand -hex 32`) and paste the same value in the Asaas webhook "authentication token". Without it the webhook answers 503.                        |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | secret / var | port `587`, `starttls`     | From your email provider (`SMTP_SECURITY`: `starttls`, `tls` for 465). Without `SMTP_HOST` and `MAIL_FROM` password recovery answers 503 instead of pretending to send. |
-| `MAIL_FROM`                                                             | var          | none (required for email)  | Sender, for example `Kordo <no-reply@your-domain>`.                                                                                                                     |
+| `MAIL_FROM`                                                             | var          | none (required for email)  | Sender, for example `Combri <no-reply@your-domain>`.                                                                                                                     |
 | `SUPPORT_EMAIL`                                                         | var          | none (optional)            | Support address shown on orders and receipts. When empty, the support link is hidden.                                                                                   |
 | `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var          | unset                      | Test and local-demo only. Never set in production.                                                                                                                      |
 
@@ -80,8 +80,8 @@ Copy `.dev.vars.example` to `.dev.vars` for local runs; in production use `wrang
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create kordo-db      # paste the printed database_id into wrangler.toml
-npx wrangler d1 migrations apply kordo-db --remote
+npx wrangler d1 create combri-db      # paste the printed database_id into wrangler.toml
+npx wrangler d1 migrations apply combri-db --remote
 npx wrangler secret put ASAAS_API_KEY
 npx wrangler secret put ASAAS_WEBHOOK_TOKEN
 npx wrangler secret put SMTP_HOST

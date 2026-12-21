@@ -1,6 +1,6 @@
 {
-  "nome": "Kordo",
-  "slug": "kordo",
+  "nome": "Combri",
+  "slug": "combri",
   "descricao": "Marketplace de serviços em que a cobrança Pix só nasce depois do aceite do prestador, com split automático no Asaas.",
   "paleta": ["#2B32C8 campo-ultramar", "#FFFFFF superficie-bloco", "#ECEDFB superficie-recuada", "#14123A tinta", "#55547A tinta-secundaria", "#FFA6C9 acao-rosa", "#0E7A5F pago-verde-encaixe", "#C2437E aguardando-rosa-escuro"],
   "fontes": ["Rethink Sans"],

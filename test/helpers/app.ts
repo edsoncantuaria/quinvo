@@ -48,7 +48,7 @@ export async function createTestApp(overrides: Partial<Env> = {}): Promise<TestA
     ALLOW_TEST_DOUBLES: '1',
     DEMO_MODE: '1',
     ASAAS_WEBHOOK_TOKEN: 'token-do-teste',
-    MAIL_FROM: 'Kordo <teste@kordo.exemplo>',
+    MAIL_FROM: 'Combri <teste@combri.exemplo>',
     ...overrides,
   } as Env;
   const request = (path: string, init?: RequestInit) =>
@@ -72,7 +72,7 @@ export async function createTestApp(overrides: Partial<Env> = {}): Promise<TestA
           body: body === undefined ? undefined : JSON.stringify(body),
         });
         const setCookie = response.headers.get('set-cookie');
-        if (setCookie?.includes('kordo_sid=')) self.cookie = setCookie.split(';')[0] ?? '';
+        if (setCookie?.includes('combri_sid=')) self.cookie = setCookie.split(';')[0] ?? '';
         return {
           status: response.status,
           json: (await response.json().catch(() => ({}))) as Record<string, any>,

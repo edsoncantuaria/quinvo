@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/img/favicon.svg" alt="Logo do Kordo: duas metades que se encaixam" width="120">
+<img src="public/img/favicon.svg" alt="Logo do Combri: duas metades que se encaixam" width="120">
 
-# Kordo
+# Combri
 
 **Marketplace de serviços em que a cobrança Pix só nasce depois que um prestador aceita o pedido, com divisão (split) automática no Asaas.**
 
@@ -17,9 +17,9 @@ Para quem pede um serviço, para quem o faz e para quem precisa ver esse fluxo f
 </div>
 
 > [!IMPORTANT]
-> O Kordo cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Kordo não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
+> O Combri cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Combri não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Kordo sobre ultramar: duas metades separadas, botão rosa em D e palavras grandes Pedido Aceite Pix Divisão" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Combri sobre ultramar: duas metades separadas, botão rosa em D e palavras grandes Pedido Aceite Pix Divisão" width="760"></p>
 
 ## O que é
 
@@ -100,7 +100,7 @@ Copie `.dev.vars.example` para `.dev.vars` nas execuções locais; em produção
 | `ASAAS_API_KEY`                                                         | segredo       | nenhum (obrigatória)             | Painel do Asaas, Integrações, chave de API do ambiente correspondente.                                                                                                   |
 | `ASAAS_WEBHOOK_TOKEN`                                                   | segredo       | nenhum (obrigatória)             | Você escolhe (`openssl rand -hex 32`) e cola o mesmo valor no "token de autenticação" do webhook no Asaas. Sem ele o webhook responde 503.                               |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | segredo / var | porta `587`, `starttls`          | Do seu provedor de e-mail (`SMTP_SECURITY`: `starttls`, ou `tls` na 465). Sem `SMTP_HOST` e `MAIL_FROM` a recuperação de senha responde 503 em vez de fingir que enviou. |
-| `MAIL_FROM`                                                             | var           | nenhum (obrigatória para e-mail) | Remetente, por exemplo `Kordo <nao-responda@seu-dominio>`.                                                                                                               |
+| `MAIL_FROM`                                                             | var           | nenhum (obrigatória para e-mail) | Remetente, por exemplo `Combri <nao-responda@seu-dominio>`.                                                                                                               |
 | `SUPPORT_EMAIL`                                                         | var           | nenhum (opcional)                | E-mail de atendimento nos pedidos e recibos. Vazio, o link de suporte não aparece.                                                                                       |
 | `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var           | vazias                           | Só testes e demonstração local. Nunca em produção.                                                                                                                       |
 
@@ -109,8 +109,8 @@ Copie `.dev.vars.example` para `.dev.vars` nas execuções locais; em produção
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create kordo-db      # cole o database_id impresso no wrangler.toml
-npx wrangler d1 migrations apply kordo-db --remote
+npx wrangler d1 create combri-db      # cole o database_id impresso no wrangler.toml
+npx wrangler d1 migrations apply combri-db --remote
 npx wrangler secret put ASAAS_API_KEY
 npx wrangler secret put ASAAS_WEBHOOK_TOKEN
 npx wrangler secret put SMTP_HOST

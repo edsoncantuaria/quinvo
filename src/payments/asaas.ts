@@ -29,7 +29,7 @@ export class AsaasPaymentProvider implements PaymentProvider {
         headers: {
           'content-type': 'application/json',
           access_token: this.apiKey,
-          'user-agent': 'kordo',
+          'user-agent': 'combri',
         },
         body: body === undefined ? undefined : JSON.stringify(body),
       });

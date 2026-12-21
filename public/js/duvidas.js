@@ -11,7 +11,7 @@ export function reputacao(pessoa) {
     pessoa.averageStars === null
       ? 'Sem avaliações ainda'
       : `${estrelas(pessoa.averageStars)} de 5 · ${plural(pessoa.ratings, 'avaliação', 'avaliações')}`;
-  return `<dl class="dados dados--reputacao"><dt>Avaliação</dt><dd>${nota}</dd><dt>Serviços concluídos</dt><dd>${pessoa.completed} · ${plural(pessoa.disputes, 'disputa', 'disputas')}</dd><dt>No Kordo desde</dt><dd>${mesAno(pessoa.since)}</dd></dl>`;
+  return `<dl class="dados dados--reputacao"><dt>Avaliação</dt><dd>${nota}</dd><dt>Serviços concluídos</dt><dd>${pessoa.completed} · ${plural(pessoa.disputes, 'disputa', 'disputas')}</dd><dt>No Combri desde</dt><dd>${mesAno(pessoa.since)}</dd></dl>`;
 }
 
 /** Quem pede, visto por quem vai aceitar. */

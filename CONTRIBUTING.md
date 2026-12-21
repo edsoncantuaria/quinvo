@@ -3,7 +3,7 @@
 Do clone ao pull request, sem perguntar a ninguém:
 
 ```bash
-git clone <este repositório> && cd kordo
+git clone <este repositório> && cd combri
 npm ci
 npm run db:migrate:local   # cria o D1 local
 npm run seed:demo          # opcional: contas e pedidos de demonstração locais

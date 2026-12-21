@@ -19,7 +19,7 @@ const spec = {
 const request = {
   chargeId: 'c1',
   orderId: 7,
-  description: 'Kordo · pedido 7',
+  description: 'Combri · pedido 7',
   customerId: 'cus_1',
   walletId: 'wal_1',
   spec,
@@ -113,7 +113,7 @@ describe('Asaas', () => {
 describe('provedor simulado', () => {
   it('devolve um copia-e-cola que não é pagável', async () => {
     const charge = await new StubPaymentProvider('http://app').createCharge(request);
-    expect(charge.pixPayload).toBe('KORDO-DEMONSTRACAO-7-FULL-NAO-PAGAVEL');
+    expect(charge.pixPayload).toBe('COMBRI-DEMONSTRACAO-7-FULL-NAO-PAGAVEL');
     expect(charge.externalId).toMatch(/^pay_demo_/);
   });
 });
@@ -134,7 +134,7 @@ function scriptedConnection(replies: string[]): { connection: SmtpConnection; wr
 
 describe('cliente SMTP', () => {
   const message = {
-    from: 'Kordo <nao-responda@kordo.exemplo>',
+    from: 'Combri <nao-responda@combri.exemplo>',
     to: 'marina@exemplo.com',
     subject: 'Redefinir a senha',
     text: 'Olá, Marina.\nLink: https://x',
@@ -169,10 +169,10 @@ describe('cliente SMTP', () => {
       'AUTH LOGIN',
       btoa('u'),
       btoa('p'),
-      'MAIL FROM:<nao-responda@kordo.exemplo>',
+      'MAIL FROM:<nao-responda@combri.exemplo>',
       'RCPT TO:<marina@exemplo.com>',
       'DATA',
-      expect.stringContaining('From: Kordo'),
+      expect.stringContaining('From: Combri'),
       'QUIT',
     ]);
   });
@@ -185,7 +185,7 @@ describe('cliente SMTP', () => {
   });
 
   it('monta a mensagem em UTF-8 com assunto codificado e corpo em base64', () => {
-    const raw = buildMessage(message, 'kordo.exemplo');
+    const raw = buildMessage(message, 'combri.exemplo');
     expect(raw).toContain(`Subject: =?UTF-8?B?${btoa('Redefinir a senha')}?=`);
     expect(raw).toContain('Content-Transfer-Encoding: base64');
     expect(raw).not.toContain('Olá');
@@ -193,7 +193,7 @@ describe('cliente SMTP', () => {
 });
 
 describe('escolha do provedor por ambiente', () => {
-  const base = { APP_URL: 'https://kordo.exemplo' } as Env;
+  const base = { APP_URL: 'https://combri.exemplo' } as Env;
 
   it('o padrão é o Asaas de produção; sem chave, erro claro', () => {
     expect(() => getPaymentProvider(base)).toThrow('ASAAS_API_KEY');

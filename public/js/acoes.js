@@ -114,7 +114,7 @@ export function criarAcoes(ctx) {
     pdf: () => {
       const p = pedido();
       const prestador = estado.eu.role === 'cliente' ? p.counterpart.name : estado.eu.name;
-      baixarPdf(`recibo-kordo-${p.id}.pdf`, 'Kordo · Recibo', linhasDoRecibo(p, prestador));
+      baixarPdf(`recibo-combri-${p.id}.pdf`, 'Combri · Recibo', linhasDoRecibo(p, prestador));
       avisar('PDF do recibo baixado.');
     },
     imprimir: () => print(),

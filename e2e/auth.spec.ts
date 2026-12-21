@@ -38,7 +38,7 @@ test('entrar: erro de senha não revela se o e-mail existe e sair encerra a sess
   await page.getByLabel('Senha', { exact: true }).fill('senha-errada-123');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('alert')).toHaveText('E-mail ou senha não conferem.');
-  await page.getByLabel('Senha', { exact: true }).fill('Demo-Kordo-2026');
+  await page.getByLabel('Senha', { exact: true }).fill('Demo-Combri-2026');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL(/app/);
   await page.locator('.eu-gatilho').click();

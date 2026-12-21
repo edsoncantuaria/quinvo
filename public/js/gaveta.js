@@ -48,7 +48,13 @@ export function abrirRemarcar({ recarregar }) {
   });
   gaveta.addEventListener('close', () => gaveta.remove());
   document.body.append(gaveta);
-  ligarFormularios(gaveta, { recarregar, ir: (hash) => { gaveta.close(); location.hash = hash; } });
+  ligarFormularios(gaveta, {
+    recarregar,
+    ir: (hash) => {
+      gaveta.close();
+      location.hash = hash;
+    },
+  });
   ligarComponentes(gaveta);
   gaveta.showModal();
 }

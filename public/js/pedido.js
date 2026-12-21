@@ -1,5 +1,14 @@
 // Inspetor único do pedido: escrow metade/metade, ação atual, detalhes, eixo do acordo e dúvidas sem repetição.
-import { JUNTA, ROTULOS, dataHora, quando, primeiro, relogio, segundosAte, iniciais } from './format.js';
+import {
+  JUNTA,
+  ROTULOS,
+  dataHora,
+  quando,
+  primeiro,
+  relogio,
+  segundosAte,
+  iniciais,
+} from './format.js';
 import { canalDuvidas, historicoDoCliente, reputacao } from './duvidas.js';
 import { linkDoSuporte } from './estado.js';
 import { cobranca, pixAberto } from './pagamento.js';

@@ -12,6 +12,7 @@ const FIM_EIXO = pontos.length - 1;
 let etapa = 0;
 
 function pintarEixo() {
+  eixo.dataset.etapa = String(etapa);
   fio.style.width = `${(etapa / FIM_EIXO) * 100}%`;
   pontos.forEach((ponto, i) => {
     ponto.classList.toggle('feito', i <= etapa);
@@ -40,12 +41,17 @@ const modos = [...prova.querySelectorAll('input[name="prova-modo"]')];
 const passoAtual = () => Number(prova.dataset.provaPasso);
 const rotuloModo = () => {
   const modo = modos.find((m) => m.checked)?.value ?? 'inteiro';
-  return { inteiro: 'Pagar R$ 180,00 com Pix', metade: 'Pagar R$ 90,00 (metade)', cartao: 'Pagar no cartão, 12x' }[modo];
+  return {
+    inteiro: 'Pagar R$ 180,00 com Pix',
+    metade: 'Pagar R$ 90,00 (metade)',
+    cartao: 'Pagar no cartão, 12x',
+  }[modo];
 };
 const saidaDe = (passo) => {
   if (passo === 0) return 'Publicado. Nenhuma cobrança existe neste passo.';
   const modo = modos.find((m) => m.checked)?.value ?? 'inteiro';
-  if (passo === 1) return `Pix gerado com 30 minutos de prazo (exemplo). Forma escolhida: ${rotuloModo().toLowerCase()}.`;
+  if (passo === 1)
+    return `Pix gerado com 30 minutos de prazo (exemplo). Forma escolhida: ${rotuloModo().toLowerCase()}.`;
   if (passo === 2)
     return modo === 'metade'
       ? 'Primeira metade paga (R$ 90,00) e reservada. O restante entra na confirmação do serviço.'

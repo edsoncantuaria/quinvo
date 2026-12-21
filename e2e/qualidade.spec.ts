@@ -40,7 +40,7 @@ async function auditar(page: Page, rotulo: string, erros: string[], externas: st
     texto: document.body.innerText,
     pequenos: [
       ...document.querySelectorAll(
-        'a[href], button, summary, select, input:not([type=radio]):not([type=hidden])',
+        'a[href], button, select, input:not([type=radio]):not([type=hidden])',
       ),
     ]
       .filter(
@@ -197,16 +197,65 @@ test.describe('movimento reduzido', () => {
   });
 });
 
-test('assinatura da landing: o scroll aproxima e encaixa as metades, e volta ao rolar para cima', async ({
+test('assinatura da landing: o eixo do acordo avança por clique e o fio preenche até o nó atual', async ({
   page,
 }) => {
   await page.goto('/');
-  const palco = page.locator('.palco-lp');
-  await expect(palco).toHaveAttribute('data-passo', '0');
-  await expect(palco.locator('.junta')).toHaveAttribute('data-junta', 'aberta');
-  const trilho = await page.locator('.trilho').boundingBox();
-  await page.evaluate((y) => scrollTo(0, y), (trilho?.y ?? 0) + (trilho?.height ?? 0) * 0.7);
-  await expect(palco.locator('.junta')).toHaveAttribute('data-junta', 'fechada');
-  await page.evaluate(() => scrollTo(0, 0));
-  await expect(palco.locator('.junta')).toHaveAttribute('data-junta', 'aberta');
+  const eixo = page.locator('.eixo');
+  await expect(eixo).toHaveAttribute('data-etapa', '0');
+  await expect(eixo.locator('.eixo-ponto').first()).toHaveClass(/atual/);
+  const avancar = page.getByRole('button', { name: 'Avançar o exemplo' });
+  await avancar.click();
+  await avancar.click();
+  await expect(eixo).toHaveAttribute('data-etapa', '2');
+  await expect(eixo.locator('.eixo-ponto[data-eixo="1"]')).toHaveClass(/feito/);
+  await expect(eixo.locator('.eixo-ponto[data-eixo="2"]')).toHaveClass(/atual/);
+  const largura = await eixo.locator('[data-eixo-fio]').evaluate((el) => el.style.width);
+  expect(parseFloat(largura)).toBeCloseTo(40, 0);
+  for (let i = 0; i < 3; i++) await avancar.click();
+  await expect(eixo).toHaveAttribute('data-etapa', '5');
+  await expect(page.getByRole('button', { name: 'Começar de novo' })).toBeVisible();
+  await expect(avancar).toBeHidden();
+  await expect(eixo).toHaveAttribute('data-etapa', '5');
+  await page.getByRole('button', { name: 'Começar de novo' }).click();
+  await expect(eixo).toHaveAttribute('data-etapa', '0');
+});
+
+test('prova da regra real: aceite nasce Pix, confirmação divide e expiração não cobra', async ({
+  page,
+}) => {
+  await page.goto('/#regra');
+  const prova = page.locator('[data-prova-passo]');
+  await expect(prova).toHaveAttribute('data-prova-passo', '0');
+  await expect(prova.locator('[data-prova-saida]')).toContainText('Nenhuma cobrança existe');
+  await prova.locator('[data-prova="aceitar"]').click();
+  await expect(prova).toHaveAttribute('data-prova-passo', '1');
+  await expect(prova.locator('[data-prova-saida]')).toContainText('30 minutos');
+  await prova.locator('[data-prova="expirar"]').click();
+  await expect(prova.locator('[data-prova-saida]')).toContainText('cobrança foi removida');
+  await prova.locator('[data-prova="reiniciar"]').click();
+  await prova.locator('[data-prova="aceitar"]').click();
+  await prova.locator('[data-prova="pagar"]').click();
+  await expect(prova).toHaveAttribute('data-prova-passo', '2');
+  await prova.locator('[data-prova="confirmar"]').click();
+  await expect(prova.locator('[data-prova-saida]')).toContainText('R$ 162,00');
+  await prova.locator('[data-prova="recibo"]').click();
+  await expect(page.locator('[data-recibo-modal]')).toBeVisible();
+  await expect(page.locator('[data-recibo-modal]')).toContainText('Recibo de exemplo');
+  await page.locator('[data-recibo-modal]').getByRole('button', { name: 'Fechar' }).click();
+  await expect(page.locator('[data-recibo-modal]')).not.toBeVisible();
+});
+
+test('FAQ da landing abre e fecha pelo gatilho, um por vez', async ({ page }) => {
+  await page.goto('/');
+  const itens = page.locator('.faq-item');
+  const primeiroGatilho = itens.first().locator('.faq-gatilho');
+  await primeiroGatilho.click();
+  await expect(primeiroGatilho).toHaveAttribute('aria-expanded', 'true');
+  await expect(itens.first().locator('.faq-corpo')).toBeVisible();
+  await itens.nth(1).locator('.faq-gatilho').click();
+  await expect(primeiroGatilho).toHaveAttribute('aria-expanded', 'false');
+  await expect(itens.nth(1).locator('.faq-corpo')).toBeVisible();
+  await itens.nth(1).locator('.faq-gatilho').click();
+  await expect(itens.nth(1).locator('.faq-corpo')).toBeHidden();
 });

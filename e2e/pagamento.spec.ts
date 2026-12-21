@@ -83,17 +83,17 @@ test('cancelar e recusar pedem confirmação no modal do sistema e ficam dentro 
 
   const id = await publicarPelaTela(c, 'Regular portas do armário', '80,00');
   await p.goto(`/app.html#/pedido/${id}`);
-  await p.locator('summary', { hasText: 'Opções' }).click();
+  await p.locator('.menu > button', { hasText: 'Opções' }).click();
   await p.getByRole('button', { name: 'Recusar pedido' }).click();
   await expect(p.getByRole('alertdialog')).toBeVisible();
   await p.getByRole('button', { name: 'Voltar' }).click();
   await expect(p.getByRole('heading', { name: 'Aceitar este pedido?' })).toBeVisible();
-  await p.locator('summary', { hasText: 'Opções' }).click();
+  await p.locator('.menu > button', { hasText: 'Opções' }).click();
   await p.getByRole('button', { name: 'Recusar pedido' }).click();
   await p.getByRole('alertdialog').getByRole('button', { name: 'Recusar pedido' }).click();
   await expect(p.getByText('Pedido recusado. Saiu da lista de pedidos.')).toBeVisible();
 
-  await c.locator('summary', { hasText: 'Opções' }).click();
+  await c.locator('.menu > button', { hasText: 'Opções' }).click();
   await c.getByRole('button', { name: 'Cancelar pedido' }).click();
   await c.getByRole('alertdialog').getByRole('button', { name: 'Cancelar pedido' }).click();
   await expect(c.getByRole('heading', { name: 'Pedido cancelado' })).toBeVisible();

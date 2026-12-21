@@ -117,11 +117,7 @@ export const perfilSchema = z
       .trim()
       .min(3, 'O ofício precisa de pelo menos 3 letras.')
       .max(60, 'O ofício aceita no máximo 60 caracteres.'),
-    bio: z
-      .string()
-      .trim()
-      .max(200, 'A apresentação aceita no máximo 200 caracteres.')
-      .default(''),
+    bio: z.string().trim().max(200, 'A apresentação aceita no máximo 200 caracteres.').default(''),
     foto: fotoField,
   })
   .strict();

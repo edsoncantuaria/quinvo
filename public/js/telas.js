@@ -96,9 +96,8 @@ export async function carteira(termo = '') {
 export function conta() {
   const { eu } = estado;
   const papel = souCliente() ? 'Cliente' : 'Prestador';
-  const perfil =
-    !souCliente()
-      ? `<section aria-label="Perfil público"><h3 class="secao-titulo">Perfil público</h3><p class="suave">Aparece para o cliente no detalhe do pedido, com o nome e a reputação.</p>
+  const perfil = !souCliente()
+    ? `<section aria-label="Perfil público"><h3 class="secao-titulo">Perfil público</h3><p class="suave">Aparece para o cliente no detalhe do pedido, com o nome e a reputação.</p>
         <form data-form="perfil">
           <div class="campo" data-foto><span>Foto</span>
             <input type="hidden" name="photo" value="${seguro(eu.foto ?? '')}">
@@ -116,11 +115,11 @@ export function conta() {
           <label class="campo"><span>Apresentação</span><textarea name="bio" maxlength="200" placeholder="Uma linha sobre como trabalha.">${seguro(eu.bio ?? '')}</textarea></label>
           <div class="acoes-metade"><button type="submit" class="botao botao--acao">Salvar perfil</button></div>
         </form></section>`
-      : '';
+    : '';
   return `<div class="palco-in estreito">${cabeca('Conta')}<div class="bloco"><span class="estado estado--neutro">${papel}</span>
     <h2>${seguro(eu.name)}</h2><p class="suave">${seguro(eu.email)}</p>
     ${perfil}
-    <div class="acoes-metade"><a class="botao botao--acao" href="#/eventos">Eventos de pagamento</a><a class="botao" href="/api/account/export" download>Exportar meus dados</a><button type="button" class="link" data-acao="sair">Sair da conta</button></div></div></div>`;
+    <div class="acoes-metade"><a class="botao botao--acao" href="#/eventos">Eventos de pagamento</a><a class="botao" href="/api/account/export" download>Exportar dados</a><button type="button" class="link" data-acao="sair">Sair da conta</button></div></div></div>`;
 }
 
 export function linhasEventos(eventos, termo) {

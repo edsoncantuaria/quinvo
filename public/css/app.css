@@ -37,7 +37,8 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
 .app[data-trilho='fechado'] .lista .urgente { grid-column: auto; }
 .app[data-trilho='fechado'] .lista a::after { content: attr(data-tooltip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); z-index: 30; width: max-content; max-width: 240px; background: var(--aco); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.35; padding: 6px 10px; border-radius: var(--d); opacity: 0; pointer-events: none; transition: opacity .12s; }
 .app[data-trilho='fechado'] .lista a:hover::after, .app[data-trilho='fechado'] .lista a:focus-visible::after { opacity: 1; }
-.app[data-trilho='fechado'] .botao--trilho .ico-svg { transform: rotate(90deg); }
+.botao--trilho .ico-svg { transform: rotate(90deg); transition: transform .16s var(--suave); }
+.app[data-trilho='fechado'] .botao--trilho .ico-svg { transform: rotate(-90deg); }
 
 /* Menu do avatar (perfil/conta e webhooks sob demanda). */
 .eu { position: relative; }
@@ -353,6 +354,7 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
 .gaveta .botao[href] { margin-top: var(--e3); }
 
 @media (max-width: 767px) {
+  .botao--trilho { display: none; }
   .barra { gap: 0; padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0px)); }
   .barra a { flex: 1; flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 0; font-size: var(--t14); font-weight: 600; letter-spacing: 0; border-bottom: 0; }
   .barra .ico { display: grid; place-items: center; width: 40px; height: 28px; border-radius: var(--d); }

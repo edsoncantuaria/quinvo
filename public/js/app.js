@@ -186,9 +186,9 @@ async function navegar(foco = true) {
     matchMedia('(min-width: 768px)').matches
   )
     estado.aberto = estado.pedidos[0]?.id ?? null;
-  estado.pedido = null;
   if (estado.aberto && !['carteira', 'conta', 'eventos'].includes(secao))
     await lerPedido(estado.aberto);
+  else estado.pedido = null;
   desenharLista();
   await desenharPalco();
   document.querySelector('.lista [aria-current]')?.scrollIntoView({ block: 'nearest' });
@@ -347,9 +347,7 @@ function aplicarTrilho(fechado) {
     /* armazenamento indisponível: a preferência só não persiste */
   }
 }
-botaoTrilho?.addEventListener('click', () =>
-  aplicarTrilho(appRaiz.dataset.trilho !== 'fechado'),
-);
+botaoTrilho?.addEventListener('click', () => aplicarTrilho(appRaiz.dataset.trilho !== 'fechado'));
 try {
   if (localStorage.getItem(TRILHO_CHAVE) === 'fechado') aplicarTrilho(true);
 } catch {

@@ -56,7 +56,7 @@
   --acao: #C2521B;          /* laranja-queimado: só ação primária/aceitar/pagar */
   --acao-viva: #D4632B;     /* ação primária em hover */
   --pago: #1C7D53;          /* verde: só pago/confirmado */
-  --espera: #9A6A15;        /* âmbar: aguardando */
+  --espera: #85580A;        /* âmbar: aguardando */
   --falha: #B42318;         /* vermelho: erro/cancelado */
   --traco: #D6DDE3;         /* traço neutro */
   --e1: 8px; --e2: 16px; --e3: 24px; --e4: 32px; --e6: 48px; --e8: 64px;

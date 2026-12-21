@@ -80,8 +80,11 @@ describe('remarcação de dia e hora', () => {
   it('só quem pediu propõe, só o prestador responde, e dia passado é recusado', async () => {
     const { client, provider, id } = await acceptedOrder(t);
     expect(
-      (await provider.call('POST', `/api/orders/${id}/reschedule`, { scheduledAt: newOrderBody().scheduledAt }))
-        .status,
+      (
+        await provider.call('POST', `/api/orders/${id}/reschedule`, {
+          scheduledAt: newOrderBody().scheduledAt,
+        })
+      ).status,
     ).toBe(403);
     const resposta = await client.call('POST', `/api/orders/${id}/reschedule-accept`);
     expect(resposta.status).toBe(403);

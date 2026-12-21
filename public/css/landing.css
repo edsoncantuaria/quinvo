@@ -52,9 +52,9 @@
 .prova-saida { margin-top: var(--e3); padding: 12px 14px; background: var(--papel); border-left: 2px solid var(--aco); font-size: 14px; }
 .prova-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
 .prova-linha { list-style: none; display: grid; gap: 10px; }
-.prova-linha li { padding: 10px 14px; border-left: 2px solid var(--traco); color: var(--tinta-2); opacity: .55; transition: opacity .3s, border-color .3s; }
+.prova-linha li { padding: 10px 14px; border-left: 2px solid var(--traco); color: var(--tinta-2); transition: color .3s, border-color .3s; }
 .prova-linha li span { display: block; margin-top: 2px; }
-.prova-linha li.atual { border-left-color: var(--aco); color: var(--tinta); opacity: 1; }
+.prova-linha li.atual { border-left-color: var(--aco); color: var(--tinta); }
 .prova-expira { margin-top: 14px; padding: 12px 14px; background: var(--papel); border-left: 2px solid var(--falha); }
 
 /* Formas de pagamento: segmentado próprio + fatias agora/depois. */

@@ -158,10 +158,7 @@ function capabilities(
     cancel: client && (open || order.state === 'awaiting_payment'),
     reopen: client && order.state === 'expired',
     changePayMode: client && order.state === 'awaiting_payment',
-    reschedule:
-      client &&
-      (open || (confirmed && !order.disputedAt)) &&
-      !order.scheduledProposedAt,
+    reschedule: client && (open || (confirmed && !order.disputedAt)) && !order.scheduledProposedAt,
     rescheduleAnswer: provider && confirmed && Boolean(order.scheduledProposedAt),
     paySecondHalf: client && confirmed && half && !pending,
     markDone: provider && confirmed && !half && !markedDone,

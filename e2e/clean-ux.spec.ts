@@ -37,10 +37,10 @@ test('clean UX: sem rodapé fixo de webhook, status no menu do avatar, Conta na 
 
   // Navegação padronizada com Conta também no desktop; aria-current sincronizado em conta e eventos.
   const desktop = (page.viewportSize()?.width ?? 1440) >= 768;
-  const navAtiva = desktop ? page.locator('.lateral nav.palavras') : page.locator('nav.barra');
+  const navAtiva = desktop ? page.locator('.topo-app nav.palavras') : page.locator('nav.barra');
   await expect(navAtiva.locator('a[data-secao="conta"]')).toBeVisible();
   await navAtiva.locator('a[data-secao="conta"]').click();
-  await expect(page.locator('.lateral nav.palavras a[data-secao="conta"]')).toHaveAttribute(
+  await expect(page.locator('.topo-app nav.palavras a[data-secao="conta"]')).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -49,7 +49,7 @@ test('clean UX: sem rodapé fixo de webhook, status no menu do avatar, Conta na 
     'page',
   );
   await page.goto('/app.html#/eventos');
-  await expect(page.locator('.lateral nav.palavras a[data-secao="conta"]')).toHaveAttribute(
+  await expect(page.locator('.topo-app nav.palavras a[data-secao="conta"]')).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -89,12 +89,12 @@ test('clean UX: carteira com badges clicáveis de Liberado/Reservado integrados 
   await entrarComo(page, 'rafael@exemplo.com');
   await page.goto('/app.html#/carteira');
 
-  await expect(page.locator('.faixa')).toHaveCount(0);
+  await expect(page.locator('.lateral .faixa')).toHaveCount(0);
   const badgeLiberado = page.locator('[data-acao="filtrar-carteira"][data-filtro="liberado"]');
   const badgeReservado = page.locator('[data-acao="filtrar-carteira"][data-filtro="reservado"]');
   await expect(badgeLiberado).toBeVisible();
   await expect(badgeReservado).toBeVisible();
-  await expect(page.locator('.carteira-item .info summary')).toBeVisible();
+  await expect(page.locator('.carteira-item .dica .dica-botao')).toBeVisible();
 
   const totalInicial = await page.locator('.tabela li:not(.vazio)').count();
   expect(totalInicial).toBeGreaterThan(0);

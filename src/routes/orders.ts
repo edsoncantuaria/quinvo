@@ -14,7 +14,16 @@ import {
 } from '../services/fulfilment';
 import { listOrders } from '../services/order-list';
 import { orderView } from '../services/order-view';
-import { acceptOrder, answerReschedule, cancelOrder, changePayMode, createOrder, declineOrder, reopenOrder, rescheduleOrder } from '../services/orders';
+import {
+  acceptOrder,
+  answerReschedule,
+  cancelOrder,
+  changePayMode,
+  createOrder,
+  declineOrder,
+  reopenOrder,
+  rescheduleOrder,
+} from '../services/orders';
 import { sweep } from '../services/sweep';
 import {
   answerSchema,

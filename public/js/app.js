@@ -166,7 +166,7 @@ async function executar(fazer, mensagem, opcoes) {
 
 function marcarNavegacao(secao) {
   const atual = { carteira: 'carteira', conta: 'conta', eventos: 'conta' }[secao] ?? 'pedidos';
-  for (const link of document.querySelectorAll('.palavras a')) {
+  for (const link of document.querySelectorAll('a[data-secao]')) {
     if (link.dataset.secao === atual) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }

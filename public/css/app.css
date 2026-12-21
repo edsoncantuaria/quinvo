@@ -1,13 +1,29 @@
-/* App: faixa fina azul-aço no topo (destinos em texto, conta à direita),
-   lista de pedidos à esquerda colapsável para trilho só-ícone, inspetor único
-   com o eixo do acordo como espinha. Papel frio no palco, superfície branca nos cartões. */
+/* App: faixa clara de papel frio no topo com o eixo do acordo como espinha da
+   navegação — destinos ícone lucide + rótulo em segmentado central sobre a linha
+   do eixo, nó do destino atual aceso; lista de pedidos à esquerda colapsável para
+   trilho só-ícone, inspetor único com o eixo do acordo como espinha. Papel frio no palco, superfície branca nos cartões. */
 body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--tinta); }
-.topo-app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e4); min-height: 52px; padding: 0 20px; position: sticky; top: 0; z-index: 14; }
-.topo-app .marca { color: #fff; font-size: 17px; }
-.topo-app .palavras { gap: var(--e3); justify-self: start; }
+.topo-app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e4); min-height: 60px; padding: 0 20px; position: sticky; top: 0; z-index: 14; background: var(--papel); border-bottom: 1px solid var(--traco); }
+.topo-app .marca { font-size: 17px; }
 .topo-app .eu { justify-self: end; min-width: 0; }
 
-.app { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: calc(100vh - 52px); height: calc(100dvh - 52px); }
+/* Eixo da navegação: segmentos ícone + rótulo assentados na linha do eixo;
+   o destino atual acende o nó na linha, como as estações do acordo. */
+.eixo-nav { position: relative; justify-self: center; display: flex; }
+.eixo-nav::before { content: ''; position: absolute; left: 12px; right: 12px; bottom: 9px; height: 2px; background: var(--traco); }
+.eixo-nav a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 60px; min-width: 44px; padding: 8px 20px 0; color: var(--tinta-2); font-size: 15px; font-weight: 500; text-decoration: none; }
+.eixo-nav a + a::before { content: ''; position: absolute; left: 0; top: 13px; height: 22px; width: 1px; background: var(--traco); }
+.eixo-nav .eixo-rotulo { display: inline-flex; align-items: center; gap: 8px; }
+.eixo-nav .ico { display: grid; place-items: center; }
+.eixo-nav .ico svg { width: 18px; height: 18px; }
+.eixo-nav .eixo-no { position: absolute; left: 50%; bottom: 4px; width: 12px; height: 12px; transform: translateX(-50%); border-radius: 50%; border: 2px solid var(--traco); background: #fff; box-shadow: inset 0 0 0 2px #fff; transition: border-color .3s, background-color .3s; }
+.eixo-nav a:hover { color: var(--tinta); }
+.eixo-nav a:hover .eixo-no { border-color: var(--tinta-2); }
+.eixo-nav a[aria-current='page'] { color: var(--tinta); font-weight: 600; }
+.eixo-nav a[aria-current='page'] .eixo-no { border-color: var(--aco); background: var(--aco); }
+.eixo-nav a:focus-visible { outline-offset: -2px; }
+
+.app { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: calc(100vh - 60px); height: calc(100dvh - 60px); }
 
 /* Lista de pedidos: superfície branca, colapsável para trilho só-ícone (persistido). */
 .lateral { display: flex; flex-direction: column; min-height: 0; gap: 12px; background: var(--superficie); border-right: 1px solid var(--traco); padding: 16px; }
@@ -44,10 +60,7 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
 .eu { position: relative; }
 .eu-menu { position: relative; }
 .eu-gatilho { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; background: var(--papel); border: 1px solid var(--traco); border-radius: var(--d); cursor: pointer; text-align: left; }
-.topo-app .eu-gatilho { width: auto; background: transparent; border-color: #3D5A6E; color: #fff; }
-.topo-app .eu-selo { background: #fff; color: var(--aco); }
-.topo-app .eu-texto span { color: var(--sobre-aco); }
-.topo-app .eu-seta-ico { color: var(--sobre-aco); }
+.topo-app .eu-gatilho { width: auto; background: #fff; border-color: var(--traco); }
 .eu-gatilho:hover { border-color: var(--tinta-2); }
 .eu-selo { display: grid; place-items: center; width: 32px; height: 32px; background: var(--aco); color: #fff; border-radius: var(--d); font-weight: 600; font-size: 12px; flex: none; }
 .eu-texto { min-width: 0; }
@@ -93,12 +106,11 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
 .lista a[aria-current='true']:focus-visible { outline-color: var(--aco); outline-offset: -2px; }
 .lista-vazia { padding: 20px 12px; color: var(--tinta-2); }
 
-/* Destinos em texto (sem numeração, sem contador). */
+/* Destinos sem numeração nem contador; o destino atual acende o nó do eixo. */
 .so-lista { display: none; }
-.palavras { display: flex; gap: var(--e3); }
-.palavras a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-size: 15px; font-weight: 500; text-decoration: none; color: var(--sobre-aco); border-bottom: 2px solid transparent; }
-.palavras a:hover { color: #fff; }
-.palavras a[aria-current='page'] { color: #fff; font-weight: 600; border-bottom-color: #fff; }
+.palavras a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-size: 15px; font-weight: 500; text-decoration: none; color: var(--tinta-2); }
+.palavras a:hover { color: var(--tinta); }
+.palavras a[aria-current='page'] { color: var(--tinta); font-weight: 600; }
 
 .palco { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 20px 24px 32px; }
 .palco-in { max-width: 1040px; margin-inline: auto; }
@@ -262,8 +274,8 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
 
 @media (max-width: 767px) {
   .topo-app { gap: var(--e2); padding: 0 12px; }
-  .topo-app .palavras { display: none; }
-  .app { display: block; height: auto; min-height: calc(100vh - 52px); padding: 0 0 88px; }
+  .eixo-nav { display: none; }
+  .app { display: block; height: auto; min-height: calc(100vh - 60px); padding: 0 0 96px; }
   .junta .metade--faz .lado { display: none; }
   .separador { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--tinta); margin: 0; }
   .cabeca p { margin-top: 0; }
@@ -281,11 +293,15 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
   .palco { padding: 16px; }
   .lista a { background: #fff; border: 1px solid var(--traco); margin-bottom: 8px; }
   .lista a[aria-current='true'] { background: var(--papel); }
-  .lateral > .palavras { display: none; }
-  .barra { display: flex; position: fixed; inset: auto 0 0; z-index: 12; justify-content: space-around; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--traco); }
-  .barra a { font-size: 13px; padding-inline: var(--e2); color: var(--tinta-2); }
-  .barra .ico { display: grid; place-items: center; }
-  .barra a[aria-current='page'] { color: var(--tinta); font-weight: 600; }
+  /* Barra do celular: equivalente do eixo — faixa de papel frio com a linha do
+     eixo no topo, nó do destino atual aceso; ícone + rótulo, sem número. */
+  .barra { display: flex; position: fixed; inset: auto 0 0; z-index: 12; justify-content: space-around; padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--papel); }
+  .barra::before { content: ''; position: absolute; left: 12px; right: 12px; top: 9px; height: 2px; background: var(--traco); }
+  .barra a { position: relative; flex: 1; flex-direction: column; justify-content: flex-start; gap: 4px; min-height: 72px; padding: 18px 0 0; font-size: var(--t14); font-weight: 600; letter-spacing: 0; color: var(--tinta-2); }
+  .barra a .eixo-no { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--traco); background: #fff; box-shadow: inset 0 0 0 2px #fff; transition: border-color .3s, background-color .3s; }
+  .barra .ico { display: grid; place-items: center; width: 40px; height: 28px; border-radius: var(--d); }
+  .barra .ico svg { width: 22px; height: 22px; }
+  .barra a[aria-current='page'] .eixo-no { border-color: var(--aco); background: var(--aco); }
   .cabeca { padding: 0; margin: 0 0 var(--e3); flex-wrap: wrap; }
   .cabeca > div { order: 3; width: 100%; }
   .cabeca h1 { font-size: 18px; }
@@ -355,12 +371,6 @@ body.interno { --espera-claro: #9A6A15; background: var(--papel); color: var(--t
 
 @media (max-width: 767px) {
   .botao--trilho { display: none; }
-  .barra { gap: 0; padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .barra a { flex: 1; flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 0; font-size: var(--t14); font-weight: 600; letter-spacing: 0; border-bottom: 0; }
-  .barra .ico { display: grid; place-items: center; width: 40px; height: 28px; border-radius: var(--d); }
-  .barra .ico svg { width: 22px; height: 22px; }
-  .barra a[aria-current='page'] { color: var(--tinta); font-weight: 600; border-bottom: 0; }
-  .barra a[aria-current='page'] .ico { background: var(--papel); color: var(--aco); box-shadow: inset 0 -2px 0 var(--aco); }
   .separador { margin: 16px 0 8px; font-size: 14px; }
   .cabeca .voltar { margin-bottom: 0; }
   .pix { grid-template-columns: 120px minmax(0, 1fr); gap: var(--e2); text-align: left; justify-items: stretch; margin-top: var(--e2); }

@@ -37,10 +37,30 @@ test('clean UX: sem rodapé fixo de webhook, status no menu do avatar, Conta na 
 
   // Navegação padronizada com Conta também no desktop; aria-current sincronizado em conta e eventos.
   const desktop = (page.viewportSize()?.width ?? 1440) >= 768;
-  const navAtiva = desktop ? page.locator('.topo-app nav.palavras') : page.locator('nav.barra');
+  const navAtiva = desktop ? page.locator('.topo-app nav.eixo-nav') : page.locator('nav.barra');
   await expect(navAtiva.locator('a[data-secao="conta"]')).toBeVisible();
+
+  // Eixo do acordo na navegação: destinos ícone lucide + rótulo, sem numeração nem contador,
+  // e o nó do destino atual aceso na linha do eixo.
+  await expect(navAtiva.locator('a[data-secao]')).toHaveCount(3);
+  await expect(navAtiva.locator('a[data-secao] .ico svg')).toHaveCount(3);
+  expect(await navAtiva.innerText()).not.toMatch(/\d/);
+  await expect(navAtiva.locator('a[data-secao="pedidos"]')).toHaveAttribute('aria-current', 'page');
+  await expect(navAtiva.locator('a[data-secao="pedidos"] .eixo-no')).toHaveCSS(
+    'background-color',
+    'rgb(30, 58, 76)',
+  );
+  await expect(navAtiva.locator('a[data-secao="carteira"] .eixo-no')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
+
   await navAtiva.locator('a[data-secao="conta"]').click();
-  await expect(page.locator('.topo-app nav.palavras a[data-secao="conta"]')).toHaveAttribute(
+  await expect(page.locator('.topo-app nav.eixo-nav a[data-secao="conta"]')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(page.locator('.topo-app nav.eixo-nav a[data-secao="pedidos"]')).not.toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -48,8 +68,12 @@ test('clean UX: sem rodapé fixo de webhook, status no menu do avatar, Conta na 
     'aria-current',
     'page',
   );
+  await expect(page.locator('nav.barra a[data-secao="pedidos"]')).not.toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await page.goto('/app.html#/eventos');
-  await expect(page.locator('.topo-app nav.palavras a[data-secao="conta"]')).toHaveAttribute(
+  await expect(page.locator('.topo-app nav.eixo-nav a[data-secao="conta"]')).toHaveAttribute(
     'aria-current',
     'page',
   );

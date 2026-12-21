@@ -29,8 +29,16 @@
       <p>Publicar um pedido não cobra nada. A cobrança só existe depois que um prestador aceita — e se ninguém pagar a tempo, ela desaparece sozinha.</p>
       <div class="mesa-acoes"><a class="botao botao--acao" href="cadastro.html">Criar pedido</a><a class="botao" href="app.html">Abrir o sistema</a></div>
     </div>
-    <figure class="mesa-eixo">
-      <figcaption class="eixo-rotulo">O acordo, do pedido ao repasse</figcaption>
+    <figure class="mesa-eixo acordo-painel">
+      <figcaption class="acordo-topo"><span class="eixo-rotulo">Pedido de exemplo · demonstração</span><span class="estado estado--espera" data-acordo-status>Aguardando prestador</span></figcaption>
+      <p class="acordo-titulo">Montar guarda-roupa de seis portas</p>
+      <p class="acordo-meta">Marina · Sábado, 10:00 · Santa Cecília</p>
+      <div class="acordo-valor"><span>Divisão 90/10</span><strong class="num">R$ 180,00</strong></div>
+      <div class="acordo-saldos">
+        <div class="acordo-saldo"><span>Retido</span><strong class="num" data-acordo-retido>R$ 0,00</strong></div>
+        <div class="acordo-saldo"><span>Liberado</span><strong class="num" data-acordo-liberado>R$ 0,00</strong></div>
+      </div>
+      <p class="acordo-estado" data-acordo-frase aria-live="polite">Sem cobrança até alguém aceitar.</p>
       <ol class="eixo" data-etapa="0">
         <div class="eixo-fio" aria-hidden="true"><i data-eixo-fio></i></div>
         <li class="eixo-ponto" data-eixo="0"><span class="eixo-no" aria-hidden="true"></span><span class="eixo-nome">Pedido</span><span class="eixo-nota">Publicado. Nada cobrado.</span></li>
@@ -44,13 +52,6 @@
         <button type="button" class="botao" data-eixo-avancar>Avançar o exemplo</button>
         <button type="button" class="botao" data-eixo-reiniciar hidden>Começar de novo</button>
       </div>
-    </figure>
-  </section>
-
-  <section class="foto-faixa" aria-label="Um ofício em serviço">
-    <figure>
-      <img src="img/oficio-em-servico.jpg" width="1600" height="908" alt="Eletricista concentrado, consertando um motor na porta de uma oficina de enrolamentos em São Paulo" loading="lazy">
-      <figcaption>Fotografia: Wilfredor · Wikimedia Commons · CC BY-SA 4.0</figcaption>
     </figure>
   </section>
 
@@ -144,7 +145,6 @@
 </main>
 <footer class="faixa pe">
   <span>Quinvo · pagamentos por Pix e cartão, via Asaas</span>
-  <span>Fotografia: Wilfredor · Wikimedia Commons · CC BY-SA 4.0</span>
   <a class="link" href="app.html">Abrir o Quinvo</a>
 </footer>
 <dialog class="modal recibo-exemplo" data-recibo-modal aria-labelledby="recibo-exemplo-titulo">

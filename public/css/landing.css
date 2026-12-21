@@ -5,14 +5,27 @@
 .topo-links { display: flex; align-items: center; gap: var(--e2); }
 .topo .link { color: #fff; }
 
-.mesa { max-width: 1240px; margin: 0 auto; padding: 72px 32px 56px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; align-items: center; }
+.mesa { max-width: 1240px; margin: 0 auto; padding: 64px 32px 8px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; align-items: center; }
 .mesa-texto h1 { font-size: clamp(2.3rem, 4.2vw, 3.6rem); line-height: 1.05; }
 .mesa-texto > p { font-size: 17px; color: var(--tinta-2); margin: 18px 0 28px; max-width: 44ch; }
 .mesa-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; }
 
-/* Eixo do acordo: seis estações, nós-anel e fio que preenche até a etapa atual. */
+/* Painel do acordo: protagonista única do hero, com a cara da tela do pedido
+   (status, valor, retido/liberado) e o eixo das seis estações dentro dele. */
 .mesa-eixo { min-width: 0; }
-.eixo-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); margin-bottom: 22px; }
+.acordo-painel { background: var(--superficie); border: 1px solid var(--traco); border-top: 2px solid var(--aco); border-radius: var(--raio); padding: 26px 28px 24px; }
+.acordo-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-bottom: 14px; }
+.eixo-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); }
+.acordo-titulo { font-family: 'Asap Condensed', 'Asap', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15; }
+.acordo-meta { color: var(--tinta-2); margin-top: 4px; }
+.acordo-valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--traco); }
+.acordo-valor span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+.acordo-valor strong { font-family: 'Asap Condensed', 'Asap', sans-serif; font-size: 30px; font-weight: 600; line-height: 1; }
+.acordo-saldos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+.acordo-saldo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 10px 12px; background: var(--papel); border: 1px solid var(--traco); border-radius: var(--raio); min-width: 0; }
+.acordo-saldo span { color: var(--tinta-2); font-size: 12.5px; }
+.acordo-saldo strong { font-weight: 600; }
+.acordo-estado { margin: 14px 0 22px; padding: 10px 14px; background: var(--papel); border-left: 2px solid var(--aco); font-size: 14px; }
 .eixo { position: relative; list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 8px; }
 .eixo-fio { position: absolute; top: 9px; left: calc(100% / 12); right: calc(100% / 12); height: 2px; background: var(--traco); }
 .eixo-fio i { display: block; height: 100%; width: 0; background: var(--aco); transition: width .5s var(--suave); }
@@ -27,13 +40,7 @@
 .eixo-nota { font-size: 12.5px; color: var(--tinta); line-height: 1.35; }
 .eixo-controles { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: 26px; }
 
-/* Foto real em faixa própria, tratamento da identidade. */
-.foto-faixa { background: var(--aco); }
-.foto-faixa figure { max-width: 1240px; margin: 0 auto; padding: 0 0; }
-.foto-faixa img { width: 100%; height: clamp(240px, 36vw, 420px); object-fit: cover; object-position: 62% 30%; filter: grayscale(1) contrast(1.06); }
-.foto-faixa figcaption { padding: 10px 32px 12px; font-size: 12px; color: var(--sobre-aco); }
-
-.secao { max-width: 1240px; margin: 0 auto; padding: 72px 32px 0; }
+.secao { max-width: 1240px; margin: 0 auto; padding: 64px 32px 0; }
 .secao h2 { font-size: clamp(1.7rem, 2.8vw, 2.4rem); margin-bottom: 10px; }
 .apoio { color: var(--tinta-2); margin-bottom: 26px; max-width: 60ch; }
 
@@ -92,10 +99,9 @@
 .pe .link { color: #fff; }
 
 @media (max-width: 999px) {
-  .mesa { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 48px 20px 40px; }
-  .secao { padding: 56px 20px 0; }
+  .mesa { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 48px 20px 4px; }
+  .secao { padding: 52px 20px 0; }
   .prova { grid-template-columns: minmax(0, 1fr); }
-  .foto-faixa figcaption { padding-inline: 20px; }
 }
 @media (max-width: 767px) {
   .topo { padding: 0 16px; }
@@ -104,7 +110,8 @@
   .eixo-fio { display: none; }
   .eixo-nota { display: none; }
   .eixo-controles .botao { flex: 1; }
-  .foto-faixa img { height: 240px; }
+  .acordo-painel { padding: 20px 18px; }
+  .acordo-saldos { grid-template-columns: minmax(0, 1fr); }
   .fatias { grid-template-columns: minmax(0, 1fr); }
   .fatia, .fatia--depois { border-radius: var(--raio); border-left: 1px solid var(--traco); }
   .fatia--depois { margin-top: 8px; }

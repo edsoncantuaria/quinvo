@@ -19,7 +19,7 @@ For people who book a service, people who do it, and anyone who needs to see thi
 > [!IMPORTANT]
 > Quinvo charges through **Asaas** (production by default). Every real charge needs your own Asaas account, a configured webhook and SMTP; see [Configuration](#configuration) and [Deploy](#deploy). Quinvo never holds anyone's money; the "wallet" is an accounting ledger and does not replace regulatory authorization. Creating the provider's Asaas subaccount currently sends only name, email, CPF and phone: Asaas production may require more data (address, income) and then refuses the first accept with a clear error (see Roadmap in the Portuguese README).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Quinvo landing page: thin steel-blue top bar, six-stage agreement axis on cool paper, and real craft photography" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Quinvo landing page: thin steel-blue top bar, headline beside the agreement panel with order status, held and released amounts, and the six-stage axis" width="760"></p>
 
 ## What it is
 
@@ -104,10 +104,6 @@ Quinvo runs standalone, requiring only Asaas and an SMTP server. In real operati
 - **Pix billing and accounting ledger**: paid orders and wallet entries can feed reconciliation workflows.
 - **CRM (Ostiva)**: qualified leads converting into clients opening service orders in Quinvo.
 - **Signed, idempotent webhooks (Nuncia)**: ingestion, audit trail, and safe delivery of payment events.
-
-## Photo credit
-
-The landing photograph ("Electrician at the Eletrotecnica Bene workshop, Sao Paulo") is by **Wilfredo Rodríguez (Wilfredor)**, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electrician_at_the_Eletrotecnica_Bene_workshop,_Sao_Paulo.jpg) under **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)**, cropped and desaturated (provenance in [public/img/FONTE-FOTO.md](public/img/FONTE-FOTO.md)).
 
 ## License
 

@@ -19,7 +19,7 @@ Para quem pede um serviço, para quem o faz e para quem precisa ver esse fluxo f
 > [!IMPORTANT]
 > O Quinvo cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Quinvo não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Quinvo: faixa fina azul-aço no topo, eixo do acordo com seis estações em papel frio e fotografia real de ofício" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Quinvo: faixa fina azul-aço no topo, chamada ao lado do painel do acordo com status do pedido, valores retido e liberado e o eixo de seis estações" width="760"></p>
 
 ## O que é
 
@@ -169,10 +169,6 @@ O Quinvo funciona de forma autônoma, sem depender de outros serviços além do 
 - **Cobrança Pix e carteira contábil**: pedidos pagos e lançamentos da carteira podem alimentar sistemas de cobrança/conciliação.
 - **CRM (Ostiva)**: leads qualificados que passam a abrir pedidos como clientes no Quinvo.
 - **Webhooks assinados e idempotentes (Nuncia)**: recebimento, auditoria e reenvio seguro de eventos de pagamento.
-
-## Crédito da fotografia
-
-A fotografia exibida na landing ("Electrician at the Eletrotecnica Bene workshop, Sao Paulo") é de autoria de **Wilfredo Rodríguez (Wilfredor)**, publicada no [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electrician_at_the_Eletrotecnica_Bene_workshop,_Sao_Paulo.jpg) sob licença **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)**, recortada e tratada em dessaturação (detalhes em [public/img/FONTE-FOTO.md](public/img/FONTE-FOTO.md)).
 
 ## Licença
 

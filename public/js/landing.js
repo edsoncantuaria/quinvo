@@ -8,6 +8,43 @@ const fio = eixo?.querySelector('[data-eixo-fio]');
 const pontos = [...(eixo?.querySelectorAll('.eixo-ponto') ?? [])];
 const avancar = document.querySelector('[data-eixo-avancar]');
 const reiniciarEixo = document.querySelector('[data-eixo-reiniciar]');
+const acordoStatus = document.querySelector('[data-acordo-status]');
+const acordoFrase = document.querySelector('[data-acordo-frase]');
+const acordoRetido = document.querySelector('[data-acordo-retido]');
+const acordoLiberado = document.querySelector('[data-acordo-liberado]');
+// O painel do hero acompanha a etapa com os mesmos estados da tela do pedido.
+const ACORDO = [
+  ['Aguardando prestador', 'espera', 'Sem cobrança até alguém aceitar.', 'R$ 0,00', 'R$ 0,00'],
+  [
+    'Aceito · Pix com 30 min de prazo',
+    'espera',
+    'A cobrança nasceu agora, com prazo para pagar.',
+    'R$ 0,00',
+    'R$ 0,00',
+  ],
+  ['Pix pago', 'pago', 'R$ 180,00 reservados até a confirmação.', 'R$ 180,00', 'R$ 0,00'],
+  [
+    'Serviço em execução',
+    'neutro',
+    'O valor segue reservado durante o serviço.',
+    'R$ 180,00',
+    'R$ 0,00',
+  ],
+  [
+    'Serviço confirmado',
+    'pago',
+    'Confirmação registrada; repasse a caminho.',
+    'R$ 180,00',
+    'R$ 0,00',
+  ],
+  [
+    'Repasse dividido 90/10',
+    'pago',
+    'R$ 162,00 para quem fez e R$ 18,00 de taxa, antes da tarifa do Asaas.',
+    'R$ 0,00',
+    'R$ 162,00',
+  ],
+];
 const FIM_EIXO = pontos.length - 1;
 let etapa = 0;
 
@@ -20,6 +57,12 @@ function pintarEixo() {
   });
   avancar.hidden = etapa === FIM_EIXO;
   reiniciarEixo.hidden = etapa !== FIM_EIXO;
+  const [status, tom, frase, retido, liberado] = ACORDO[etapa];
+  acordoStatus.textContent = status;
+  acordoStatus.className = `estado estado--${tom}`;
+  acordoFrase.textContent = frase;
+  acordoRetido.textContent = retido;
+  acordoLiberado.textContent = liberado;
 }
 avancar?.addEventListener('click', () => {
   etapa = Math.min(FIM_EIXO, etapa + 1);

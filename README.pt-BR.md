@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="public/img/favicon.svg" alt="Logo do Quinvo: duas metades que se encaixam" width="120">
+<img src="public/img/favicon.svg" alt="Ícone do Quinvo: aperto de mão em traço branco sobre selo azul-aço" width="96">
 
 # Quinvo
 
@@ -19,20 +19,22 @@ Para quem pede um serviço, para quem o faz e para quem precisa ver esse fluxo f
 > [!IMPORTANT]
 > O Quinvo cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Quinvo não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Quinvo sobre ultramar: duas metades separadas, botão rosa em D e palavras grandes Pedido Aceite Pix Divisão" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Quinvo: faixa fina azul-aço no topo, eixo do acordo com seis estações em papel frio e fotografia real de ofício" width="760"></p>
 
 ## O que é
 
-Duas metades: quem pede e quem faz. Separadas, não existe cobrança. Quando um prestador aceita, as metades se encaixam e só então o Pix é gerado, com vencimento de 30 minutos. Se o prazo passa sem pagamento, a cobrança é removida e as metades se soltam, sem nada a estornar.
+Um acordo em seis etapas: pedido → aceite → Pix → execução → confirmação → repasse. Publicar um pedido não gera cobrança. Só depois que um prestador aceita nasce o Pix, com vencimento de 30 minutos. Se o prazo passa sem pagamento, a cobrança é removida e o pedido volta a ficar sem custo, sem nada a estornar.
 
-Ciclo completo: cadastro → pedido → aceite → cobrança → pagamento → confirmação → repasse → recibo → avaliação.
+Ciclo completo: cadastro → perfil público com foto → pedido → aceite → cobrança → pagamento → remarcação (com aceite da outra parte) → conclusão e confirmação → repasse → recibo → avaliação → exportação de dados.
 
 - **Pix integral**, **metade agora** (a outra metade só é cobrada quando o cliente confirma o serviço) ou **cartão em 2 a 12 parcelas** (fatura hospedada pelo Asaas).
 - **Split** de 90% para o prestador e 10% para a plataforma, enviado ao Asaas junto com a cobrança.
 - **Webhook** do Asaas autenticado pelo cabeçalho `asaas-access-token` (comparação em tempo constante) e idempotente; pagamento repetido não duplica nada, pagamento atrasado é registrado e não muda o pedido.
 - **Job** (cron do Workers) que expira cobranças vencidas e libera o repasse 48 h após o "feito" sem disputa.
-- **Carteira** do prestador: reservado e liberado, com busca.
-- **Recibo** com endereço, avaliação, ID da transação e PDF.
+- **Remarcação de dia e hora** após o aceite, com proposta de uma parte e aceite ou recusa da outra.
+- **Perfil público do prestador** com foto, ofício e apresentação exibidos no detalhe do pedido.
+- **Carteira** do prestador: reservado e liberado, com busca e filtros clicáveis.
+- **Recibo** com endereço, avaliação, ID da transação e PDF; **exportação** dos dados da conta em JSON.
 
 ## O que não é
 
@@ -100,7 +102,7 @@ Copie `.dev.vars.example` para `.dev.vars` nas execuções locais; em produção
 | `ASAAS_API_KEY`                                                         | segredo       | nenhum (obrigatória)             | Painel do Asaas, Integrações, chave de API do ambiente correspondente.                                                                                                   |
 | `ASAAS_WEBHOOK_TOKEN`                                                   | segredo       | nenhum (obrigatória)             | Você escolhe (`openssl rand -hex 32`) e cola o mesmo valor no "token de autenticação" do webhook no Asaas. Sem ele o webhook responde 503.                               |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | segredo / var | porta `587`, `starttls`          | Do seu provedor de e-mail (`SMTP_SECURITY`: `starttls`, ou `tls` na 465). Sem `SMTP_HOST` e `MAIL_FROM` a recuperação de senha responde 503 em vez de fingir que enviou. |
-| `MAIL_FROM`                                                             | var           | nenhum (obrigatória para e-mail) | Remetente, por exemplo `Quinvo <nao-responda@seu-dominio>`.                                                                                                               |
+| `MAIL_FROM`                                                             | var           | nenhum (obrigatória para e-mail) | Remetente, por exemplo `Quinvo <nao-responda@seu-dominio>`.                                                                                                              |
 | `SUPPORT_EMAIL`                                                         | var           | nenhum (opcional)                | E-mail de atendimento nos pedidos e recibos. Vazio, o link de suporte não aparece.                                                                                       |
 | `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var           | vazias                           | Só testes e demonstração local. Nunca em produção.                                                                                                                       |
 
@@ -159,6 +161,18 @@ Mais detalhes, incluindo o que foi medido, em [docs/decisions.md](docs/decisions
 ## Contribuir
 
 Veja [CONTRIBUTING.md](CONTRIBUTING.md). Vulnerabilidades: [SECURITY.md](SECURITY.md).
+
+## Ecossistema
+
+O Quinvo funciona de forma autônoma, sem depender de outros serviços além do Asaas e de um servidor SMTP. Em fluxos reais de operação, conecta-se naturalmente a:
+
+- **Cobrança Pix e carteira contábil**: pedidos pagos e lançamentos da carteira podem alimentar sistemas de cobrança/conciliação.
+- **CRM (Ostiva)**: leads qualificados que passam a abrir pedidos como clientes no Quinvo.
+- **Webhooks assinados e idempotentes (Nuncia)**: recebimento, auditoria e reenvio seguro de eventos de pagamento.
+
+## Crédito da fotografia
+
+A fotografia exibida na landing ("Electrician at the Eletrotecnica Bene workshop, Sao Paulo") é de autoria de **Wilfredo Rodríguez (Wilfredor)**, publicada no [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electrician_at_the_Eletrotecnica_Bene_workshop,_Sao_Paulo.jpg) sob licença **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)**, recortada e tratada em dessaturação (detalhes em [public/img/FONTE-FOTO.md](public/img/FONTE-FOTO.md)).
 
 ## Licença
 

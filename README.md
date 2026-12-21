@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="public/img/favicon.svg" alt="Quinvo landing on ultramarine: two halves apart, pink D button and big words Pedido Aceite Pix Divisão" width="120">
+<img src="public/img/favicon.svg" alt="Quinvo icon: handshake in white stroke on a steel-blue badge" width="96">
 
 # Quinvo
 
@@ -19,18 +19,18 @@ For people who book a service, people who do it, and anyone who needs to see thi
 > [!IMPORTANT]
 > Quinvo charges through **Asaas** (production by default). Every real charge needs your own Asaas account, a configured webhook and SMTP; see [Configuration](#configuration) and [Deploy](#deploy). Quinvo never holds anyone's money; the "wallet" is an accounting ledger and does not replace regulatory authorization. Creating the provider's Asaas subaccount currently sends only name, email, CPF and phone: Asaas production may require more data (address, income) and then refuses the first accept with a clear error (see Roadmap in the Portuguese README).
 
-<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Quinvo on desktop: order list on the left and, on the right, an order waiting for payment with the Pix open" width="760"></p>
+<p align="center"><img src="docs/screenshots/hero-1440.png" alt="Quinvo landing page: thin steel-blue top bar, six-stage agreement axis on cool paper, and real craft photography" width="760"></p>
 
 ## What it is
 
-Two halves: who asks and who does. Apart, there is no charge. When a provider accepts, the halves snap together and only then is the Pix generated, due in 30 minutes. If the deadline passes unpaid, the charge is removed and the halves come apart, with nothing to refund.
+An agreement in six stages: order → accept → Pix → execution → confirmation → payout. Publishing an order creates no charge. Only after a provider accepts is the Pix generated, due in 30 minutes. If the deadline passes unpaid, the charge is removed and the order expires with nothing to refund.
 
-- Full cycle: sign up → order → accept → charge → payment → confirmation → payout → receipt → rating.
+- Full cycle: sign up → public provider profile with photo → order → accept → charge → payment → rescheduling (with counterpart acceptance) → completion and confirmation → payout → receipt → rating → JSON data export.
 - Payment options: full Pix, **half now** (the other half is charged only when the client confirms the service) or **card in 2 to 12 installments** (Asaas-hosted invoice).
 - 90% to the provider and 10% to the platform, sent to Asaas with the charge (split).
 - Idempotent Asaas webhook authenticated by the `asaas-access-token` header (constant-time comparison); a repeated notice changes nothing and a late payment is logged without touching the order.
 - A scheduled job expires overdue charges and releases the payout 48 h after "done" when there is no dispute.
-- Provider wallet ledger, receipt with address, rating and PDF.
+- Provider wallet ledger with search/filters, receipt with address, rating and PDF, plus self-service JSON export.
 
 ## What it is not
 
@@ -71,7 +71,7 @@ Copy `.dev.vars.example` to `.dev.vars` for local runs; in production use `wrang
 | `ASAAS_API_KEY`                                                         | secret       | none (required)            | Asaas panel, Integrações, API key of the matching environment.                                                                                                          |
 | `ASAAS_WEBHOOK_TOKEN`                                                   | secret       | none (required)            | You choose it (`openssl rand -hex 32`) and paste the same value in the Asaas webhook "authentication token". Without it the webhook answers 503.                        |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | secret / var | port `587`, `starttls`     | From your email provider (`SMTP_SECURITY`: `starttls`, `tls` for 465). Without `SMTP_HOST` and `MAIL_FROM` password recovery answers 503 instead of pretending to send. |
-| `MAIL_FROM`                                                             | var          | none (required for email)  | Sender, for example `Quinvo <no-reply@your-domain>`.                                                                                                                     |
+| `MAIL_FROM`                                                             | var          | none (required for email)  | Sender, for example `Quinvo <no-reply@your-domain>`.                                                                                                                    |
 | `SUPPORT_EMAIL`                                                         | var          | none (optional)            | Support address shown on orders and receipts. When empty, the support link is hidden.                                                                                   |
 | `DEMO_MODE`, `ALLOW_TEST_DOUBLES`, `RATE_LIMIT_MULTIPLIER`              | var          | unset                      | Test and local-demo only. Never set in production.                                                                                                                      |
 
@@ -96,6 +96,18 @@ Then, in Asaas, register a webhook at `https://<your APP_URL>/api/webhooks/asaas
 ## Stack
 
 Cloudflare Workers, D1, Hono, Zod, Vitest, Playwright; plain HTML/CSS/JS front end (ES modules, no build, no CDN). Architecture notes in [docs/decisions.md](docs/decisions.md); validation table in the [Portuguese README](README.pt-BR.md#o-que-valida).
+
+## Ecosystem
+
+Quinvo runs standalone, requiring only Asaas and an SMTP server. In real operational workflows it connects naturally with:
+
+- **Pix billing and accounting ledger**: paid orders and wallet entries can feed reconciliation workflows.
+- **CRM (Ostiva)**: qualified leads converting into clients opening service orders in Quinvo.
+- **Signed, idempotent webhooks (Nuncia)**: ingestion, audit trail, and safe delivery of payment events.
+
+## Photo credit
+
+The landing photograph ("Electrician at the Eletrotecnica Bene workshop, Sao Paulo") is by **Wilfredo Rodríguez (Wilfredor)**, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Electrician_at_the_Eletrotecnica_Bene_workshop,_Sao_Paulo.jpg) under **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)**, cropped and desaturated (provenance in [public/img/FONTE-FOTO.md](public/img/FONTE-FOTO.md)).
 
 ## License
 

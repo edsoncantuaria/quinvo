@@ -2,13 +2,35 @@
   "nome": "Quinvo",
   "slug": "quinvo",
   "descricao": "Marketplace de serviços em que a cobrança Pix só nasce depois do aceite do prestador, com split automático no Asaas.",
-  "paleta": ["#1E3A4C faixa-aco (só faixa fina topo/rodapé e trilho)", "#EEF2F4 papel-frio (fundo)", "#FFFFFF superficie", "#16242E tinta", "#5B6B77 tinta-secundaria", "#C2521B acao-laranja-queimado (só ação primária/aceitar/pagar)", "#1C7D53 pago-verde", "#9A6A15 espera-ambar", "#B42318 falha-vermelho"],
-  "fontes": ["Asap Condensed 500/600 (títulos e valores)", "Asap 400/500/600 (interface)", "tabular-nums em valores e prazos"],
+  "paleta": [
+    "#1E3A4C faixa-aco (só faixa fina topo/rodapé e trilho)",
+    "#EEF2F4 papel-frio (fundo)",
+    "#FFFFFF superficie",
+    "#16242E tinta",
+    "#5B6B77 tinta-secundaria",
+    "#C2521B acao-laranja-queimado (só ação primária/aceitar/pagar)",
+    "#1C7D53 pago-verde",
+    "#9A6A15 espera-ambar",
+    "#B42318 falha-vermelho"
+  ],
+  "fontes": [
+    "Asap Condensed 500/600 (títulos e valores)",
+    "Asap 400/500/600 (interface)",
+    "tabular-nums em valores e prazos"
+  ],
   "forma": "eixo do acordo: linha do tempo com nós-anel e fio que preenche até a etapa atual; cartões raio 4 com filete superior na cor do estado; sem pílula, sem carimbo, sem lingueta",
   "navegacao": "faixa superior fina azul-aço com destinos em texto sem numeração nem contador, conta à direita; lista de pedidos à esquerda colapsável para trilho só-ícone com tooltip próprio persistido; barra inferior no celular",
-  "anti_padrao": ["campo colorido dominante", "hero centralizado com gradiente", "cards SaaS clarinhos repetidos", "sidebar clássica", "numeração/contador no menu", "carimbo", "pílula"],
+  "anti_padrao": [
+    "campo colorido dominante",
+    "hero centralizado com gradiente",
+    "cards SaaS clarinhos repetidos",
+    "sidebar clássica",
+    "numeração/contador no menu",
+    "carimbo",
+    "pílula"
+  ],
   "campo": "papel frio azulado com azul-aço restrito a faixas finas e tinta escura; laranja-queimado contido só na ação primária; verde só pago/confirmado, âmbar aguardando, vermelho erro/cancelado",
   "layout": "landing: mesa do acordo com eixo horizontal de seis estações (pedido → aceite → Pix → execução → confirmação → repasse) + foto real do ofício em faixa própria + prova interativa da regra real; app: lista de pedidos à esquerda (colapsável) + detalhe com a linha do tempo do acordo como eixo vertical e painel de pagamento sob demanda",
   "movimento": "fio do eixo preenche até o nó da etapa quando o estado muda (não na rolagem), nó acende e valor assenta em tabular; reduced-motion mostra o estado final parado",
-  "fingerprint_gate": "≥4/6 contra Iltro (layout: eixo do acordo ≠ livro de extrato; tipografia: Asap ≠ Epilogue; forma: nós-anel+filete ≠ linhas de extrato com régua dupla; movimento: preenchimento de fio por evento ≠ linha deslizando; cor parcial — papel frio parecido, ação laranja ≠ cobalto; navegação parcial — faixa fina parecida, mas com lista colapsável a trilho), Talvo (5/6), Zevra (cor difere: laranja só acento ≠ campo; 5/6), Trunva (movimento difere no gatilho: evento ≠ rolagem; 5/6), Rivta (5/6), Mervan (cor/tipografia/forma diferem; ≥4/6). Registro completo em KORDO-NOTAS.md."
+  "fingerprint_gate": "≥4/6 contra Iltro (layout: eixo do acordo ≠ livro de extrato; tipografia: Asap ≠ Epilogue; forma: nós-anel+filete ≠ linhas de extrato com régua dupla; movimento: preenchimento de fio por evento ≠ linha deslizando; cor parcial — papel frio parecido, ação laranja ≠ cobalto; navegação parcial — faixa fina parecida, mas com lista colapsável a trilho), Talvo (5/6), Zevra (cor difere: laranja só acento ≠ campo; 5/6), Trunva (movimento difere no gatilho: evento ≠ rolagem; 5/6), Rivta (5/6), Mervan (cor/tipografia/forma diferem; ≥4/6). Registro completo nas notas da renovação."
 }

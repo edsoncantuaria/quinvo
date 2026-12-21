@@ -8,12 +8,12 @@ import { desenharLista } from './lista.js';
 import { desenharPedido } from './pedido.js';
 import { recibo } from './recibo.js';
 import { estado, nomeDoAmbiente, souCliente } from './estado.js';
+import { hidratarIcones } from './icones.js';
 import * as telas from './telas.js';
-import { avisar, fecharFlutuantes, seguro } from './ui.js';
+import { avisar, fecharFlutuante, fecharFlutuantes, seguro } from './ui.js';
 import { ligarComponentes } from './componentes.js';
 
 const app = document.querySelector('.app');
-const lateral = document.querySelector('.lateral');
 const palco = document.querySelector('.palco');
 const busca = document.querySelector('#busca');
 const eu = document.querySelector('.eu');
@@ -50,7 +50,7 @@ function desenharEu() {
     <button type="button" class="eu-gatilho" aria-expanded="false">
       <span class="eu-selo" aria-hidden="true">${iniciais(estado.eu.name)}</span>
       <span class="eu-texto"><strong>${seguro(estado.eu.name)}</strong><span>${papel}</span></span>
-      <span class="eu-seta" aria-hidden="true"></span>
+      <span class="eu-seta-ico" aria-hidden="true" data-icone="chevron-down"></span>
     </button>
     <div class="eu-lista" hidden>
       <div class="eu-cabeca">
@@ -64,6 +64,7 @@ function desenharEu() {
       </ul>
     </div>
   </div>`;
+  hidratarIcones(eu);
 }
 
 function fecharMenuEu() {
@@ -201,6 +202,7 @@ const acoes = criarAcoes({
   executar,
   ir,
   rota,
+  recarregar,
   atualizarLista,
   atualizarCarteira: async () => {
     const campoBusca = palco.querySelector('[data-busca="carteira"]');
@@ -239,8 +241,8 @@ document.addEventListener('click', (evento) => {
   const alvo = evento.target.closest('[data-acao]');
   if (!alvo) return;
   fecharMenuEu();
-  const menu = alvo.closest('details');
-  if (menu) menu.open = false;
+  const flutuante = alvo.closest('[data-flutuante]');
+  if (flutuante) fecharFlutuante(flutuante);
   acoes[alvo.dataset.acao](alvo);
 });
 
@@ -325,7 +327,34 @@ addEventListener('offline', () =>
 addEventListener('online', () => avisar('Conexão de volta.'));
 addEventListener('hashchange', () => navegar());
 fecharFlutuantes();
-ligarComponentes(lateral);
+ligarComponentes(document.body);
+
+/* Trilho da lista: colapsável para só-ícone, com tooltip próprio; estado persistido. */
+const appRaiz = document.querySelector('.app');
+const lateralRaiz = document.querySelector('.lateral');
+const botaoTrilho = document.querySelector('#alternar-trilho');
+const TRILHO_CHAVE = 'quinvo-trilho';
+function aplicarTrilho(fechado) {
+  appRaiz.dataset.trilho = fechado ? 'fechado' : 'aberto';
+  lateralRaiz.dataset.trilho = fechado ? 'fechado' : 'aberto';
+  botaoTrilho.setAttribute('aria-expanded', String(!fechado));
+  const rotulo = `${fechado ? 'Expandir' : 'Colapsar'} lista de pedidos`;
+  botaoTrilho.setAttribute('aria-label', rotulo);
+  botaoTrilho.querySelector('.oculto').textContent = rotulo;
+  try {
+    localStorage.setItem(TRILHO_CHAVE, fechado ? 'fechado' : 'aberto');
+  } catch {
+    /* armazenamento indisponível: a preferência só não persiste */
+  }
+}
+botaoTrilho?.addEventListener('click', () =>
+  aplicarTrilho(appRaiz.dataset.trilho !== 'fechado'),
+);
+try {
+  if (localStorage.getItem(TRILHO_CHAVE) === 'fechado') aplicarTrilho(true);
+} catch {
+  /* sem armazenamento, o trilho nasce aberto */
+}
 
 async function iniciar() {
   palco.innerHTML =

@@ -3,7 +3,7 @@ import { get } from './api.js';
 import { ligarComponentes } from './componentes.js';
 import { dataHora } from './format.js';
 import { ligarFormularios } from './formularios.js';
-import { formularioNovo } from './telas.js';
+import { formularioNovo, formularioRemarcar } from './telas.js';
 import { seguro } from './ui.js';
 
 const linha = (e) =>
@@ -33,6 +33,24 @@ export function fecharNovoPedido() {
     aberta.dataset.silencioso = '1';
     aberta.close();
   }
+}
+
+/** Gaveta de remarcação: cliente propõe nova data; o prestador aceita ou mantém a atual. */
+export function abrirRemarcar({ recarregar }) {
+  fecharNovoPedido();
+  const gaveta = document.createElement('dialog');
+  gaveta.className = 'gaveta gaveta--form';
+  gaveta.setAttribute('aria-labelledby', 'remarcar-titulo');
+  gaveta.innerHTML = `<header><div><h2 id="remarcar-titulo">Remarcar dia e hora</h2><p class="suave">A proposta chega ao prestador, que aceita ou mantém a data atual.</p></div><button type="button" class="botao botao--curto" data-fechar>Fechar</button></header>
+    ${formularioRemarcar()}`;
+  gaveta.addEventListener('click', (e) => {
+    if (e.target === gaveta || e.target.closest('[data-fechar]')) gaveta.close();
+  });
+  gaveta.addEventListener('close', () => gaveta.remove());
+  document.body.append(gaveta);
+  ligarFormularios(gaveta, { recarregar, ir: (hash) => { gaveta.close(); location.hash = hash; } });
+  ligarComponentes(gaveta);
+  gaveta.showModal();
 }
 
 export function abrirNovoPedido({ recarregar, ir, aoFechar }) {

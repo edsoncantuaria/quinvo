@@ -1,5 +1,5 @@
-// Inspetor único do pedido: escrow metade/metade, ação atual, detalhes, andamento e dúvidas sem repetição.
-import { JUNTA, ROTULOS, dataHora, quando, primeiro, relogio, segundosAte } from './format.js';
+// Inspetor único do pedido: escrow metade/metade, ação atual, detalhes, eixo do acordo e dúvidas sem repetição.
+import { JUNTA, ROTULOS, dataHora, quando, primeiro, relogio, segundosAte, iniciais } from './format.js';
 import { canalDuvidas, historicoDoCliente, reputacao } from './duvidas.js';
 import { linkDoSuporte } from './estado.js';
 import { cobranca, pixAberto } from './pagamento.js';
@@ -11,6 +11,16 @@ const selo = (estado) =>
 const botao = (acao, texto, classe = '') =>
   `<button type="button" class="botao ${classe}" data-acao="${acao}">${texto}</button>`;
 const nomeDoPrestador = (p, souCliente) => (souCliente ? (p.counterpart?.name ?? '') : '');
+
+/** Filete superior do cartão na cor da situação: neutro, espera, pago ou falha. */
+const FILETE = {
+  open: 'filete--neutro',
+  awaiting_payment: 'filete--espera',
+  confirmed: 'filete--espera',
+  completed: 'filete--pago',
+  expired: 'filete--neutro',
+  cancelled: 'filete--falha',
+};
 
 function passosDe(p) {
   const d = p.dates;
@@ -34,11 +44,17 @@ function passosDe(p) {
 }
 
 function historico(p) {
-  const itens = passosDe(p).map(
-    ([titulo, data]) =>
-      `<li class="${data ? '' : 'falta'}"><span>${titulo}</span>${data ? `<time>${dataHora(data)}</time>` : '<span class="oculto">ainda não aconteceu</span>'}</li>`,
-  );
-  return `<ol class="linha-tempo">${itens.join('')}</ol>`;
+  const passos = passosDe(p);
+  const ultimoFeito = passos.reduce((ultimo, [, data], i) => (data ? i : ultimo), -1);
+  const itens = passos
+    .map(([titulo, data], i) => {
+      const classes = [data ? 'feito' : 'falta'];
+      if (i === ultimoFeito && !(p.state === 'completed')) classes.push('atual');
+      if (data && passos[i + 1]?.[1]) classes.push('fio-feito');
+      return `<li class="${classes.join(' ')}"><span>${titulo}</span>${data ? `<time>${dataHora(data)}</time>` : '<span class="oculto">ainda não aconteceu</span>'}</li>`;
+    })
+    .join('');
+  return `<ol class="linha-tempo">${itens}</ol>`;
 }
 
 function notaEscrow(p) {
@@ -85,7 +101,7 @@ function prestadorConfirmado(p) {
   if (p.dates.disputedAt)
     return '<p class="suave">Disputa aberta por quem pediu. O repasse fica retido até o suporte decidir.</p>';
   if (p.dates.markedDoneAt)
-    return `<p class="suave">Marquei como feito em ${dataHora(p.dates.markedDoneAt)}. Aguardando ${seguro(primeiro(p.clientName))} confirmar; sem disputa, o repasse sai em 48 h.</p>`;
+    return `<p class="suave">Marcado como feito em ${dataHora(p.dates.markedDoneAt)}. Aguardando ${seguro(primeiro(p.clientName))} confirmar; sem disputa, o repasse sai em 48 h.</p>`;
   if (p.payMode === 'half')
     return '<p class="suave">A confirmação é liberada quando o restante for pago.</p>';
   return `<div class="acoes-metade">${botao('feito', 'Marcar como feito', 'botao--acao')}</div>`;
@@ -101,7 +117,7 @@ function secaoAcao(p, souCliente, nasce) {
     if (souCliente) {
       return `<h2>Pagamento pendente</h2><p class="suave">${seguro(nomeDoPrestador(p, true))} aceitou · o prazo vence em <strong class="prazo-inline" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</strong></p>${cobranca(p, nasce)}`;
     }
-    return `<h2>Aceitei. Aguardando o pagamento</h2><p class="suave">O prazo vence em</p><div class="prazo" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</div>`;
+    return `<h2>Aceito. Aguardando o pagamento</h2><p class="suave">O prazo vence em</p><div class="prazo" data-prazo="${p.dates.expiresAt}" role="timer">${relogio(segundosAte(p.dates.expiresAt))}</div>`;
   }
   if (p.state === 'confirmed') {
     if (souCliente && p.payMode === 'half') {
@@ -137,11 +153,20 @@ function secaoDetalhes(p, souCliente) {
   const foto = p.photo
     ? `<img class="pedido-foto" src="${seguro(p.photo)}" alt="Foto do serviço">`
     : '';
+  const prestador = p.counterpart && p.counterpart.role === 'prestador' ? p.counterpart : null;
+  const perfilPrestador =
+    souCliente && prestador
+      ? `<div class="perfil-linha">${
+          prestador.foto
+            ? `<img class="perfil-foto" src="${seguro(prestador.foto)}" alt="Foto de ${seguro(prestador.name)}">`
+            : `<span class="perfil-foto perfil-foto--vazia" aria-hidden="true">${iniciais(prestador.name)}</span>`
+        }<div>${prestador.oficio ? `<strong>${seguro(prestador.oficio)}</strong>` : ''}${prestador.bio ? `<span>${seguro(prestador.bio)}</span>` : ''}</div></div>`
+      : '';
   const prestadorLinha =
-    souCliente && p.counterpart ? `<dt>Quem faz</dt><dd>${seguro(p.counterpart.name)}</dd>` : '';
+    souCliente && prestador ? `<dt>Quem faz</dt><dd>${seguro(prestador.name)}</dd>` : '';
   const enderecoLinha = p.address ? `<dt>Endereço</dt><dd>${seguro(p.address)}</dd>` : '';
   const contexto =
-    souCliente && p.state === 'awaiting_payment' && p.counterpart
+    souCliente && p.state === 'awaiting_payment' && prestador
       ? reputacao(p.counterpart)
       : !souCliente && p.state === 'open' && p.counterpart
         ? historicoDoCliente(p.counterpart)
@@ -150,8 +175,22 @@ function secaoDetalhes(p, souCliente) {
     <h3 class="secao-titulo">Detalhes do serviço</h3>
     ${foto}<p>${seguro(p.detail)}</p>
     <dl class="dados"><dt>${souCliente ? 'Cliente' : 'Quem pede'}</dt><dd>${seguro(p.clientName)}</dd>${prestadorLinha}<dt>Quando</dt><dd>${quando(p.scheduledAt)}</dd><dt>Onde</dt><dd>${seguro(p.neighborhood)}</dd>${enderecoLinha}</dl>
+    ${perfilPrestador}
     ${contexto}
   </section>`;
+}
+
+/** Remarcação: proposta pendente aparece para as duas partes com o próximo passo claro. */
+function secaoRemarca(p, souCliente) {
+  if (!p.scheduledProposedAt) return '';
+  const nova = quando(p.scheduledProposedAt);
+  if (p.can.rescheduleAnswer)
+    return `<div class="remarca"><p><strong>Nova data proposta por ${seguro(primeiro(p.clientName))}:</strong> ${nova}. A data atual é ${quando(p.scheduledAt)}.</p>
+      <div class="acoes-metade">${botao('reschedule-accept', 'Aceitar nova data', 'botao--acao')}${botao('reschedule-decline', 'Manter data atual')}</div></div>`;
+  const esperando = souCliente
+    ? `aguardando ${seguro(primeiro(nomeDoPrestador(p, true)))} aceitar`
+    : `${seguro(primeiro(p.clientName))} propôs esta data; responder é rápido`;
+  return `<div class="remarca"><p><strong>Nova data proposta:</strong> ${nova} (${esperando}).</p></div>`;
 }
 
 function secaoDuvidas(p, souCliente) {
@@ -175,6 +214,7 @@ function ferramentasDeTeste(p, demo) {
 
 function opcoesDe(p) {
   const itens = [];
+  if (p.can.reschedule) itens.push({ acao: 'remarcar', texto: 'Remarcar dia e hora' });
   if (p.can.cancel) itens.push({ acao: 'cancelar', texto: 'Cancelar pedido', perigo: true });
   if (p.can.decline) itens.push({ acao: 'recusar', texto: 'Recusar pedido', perigo: true });
   itens.push({ acao: 'gaveta', texto: 'Detalhes técnicos' });
@@ -184,14 +224,16 @@ function opcoesDe(p) {
 }
 
 export function desenharPedido(p, { souCliente, demo, junta, nasce }) {
+  const remarcavel = p.can.reschedule || p.scheduledProposedAt;
   return `<div class="palco-in estreito">
     <header class="cabeca"><a class="botao botao--voltar voltar" href="#/pedidos">Voltar aos pedidos</a>
       <div><h1 tabindex="-1">${seguro(p.title)}</h1><p class="cabeca-meta">Pedido ${p.id} · ${selo(p.state)}</p></div>${opcoesDe(p)}</header>
-    <article class="bloco inspetor">
+    <article class="bloco inspetor ${FILETE[p.state] ?? ''}">
       ${barraEscrow(p, junta)}
       <section class="inspetor-secao inspetor-acao">${secaoAcao(p, souCliente, nasce)}</section>
+      ${remarcavel ? `<section class="inspetor-secao" aria-label="Remarcação">${secaoRemarca(p, souCliente)}</section>` : ''}
       ${secaoDetalhes(p, souCliente)}
-      <section class="inspetor-secao"><h3 class="secao-titulo">Andamento</h3>${historico(p)}${rastro(p, souCliente, { compacto: true })}</section>
+      <section class="inspetor-secao"><h3 class="secao-titulo">Eixo do acordo</h3>${historico(p)}${rastro(p, souCliente, { compacto: true })}</section>
       ${secaoDuvidas(p, souCliente)}
     </article>
     ${ferramentasDeTeste(p, demo)}

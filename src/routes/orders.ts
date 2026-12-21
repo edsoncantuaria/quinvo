@@ -14,14 +14,7 @@ import {
 } from '../services/fulfilment';
 import { listOrders } from '../services/order-list';
 import { orderView } from '../services/order-view';
-import {
-  acceptOrder,
-  cancelOrder,
-  changePayMode,
-  createOrder,
-  declineOrder,
-  reopenOrder,
-} from '../services/orders';
+import { acceptOrder, answerReschedule, cancelOrder, changePayMode, createOrder, declineOrder, reopenOrder, rescheduleOrder } from '../services/orders';
 import { sweep } from '../services/sweep';
 import {
   answerSchema,
@@ -29,6 +22,7 @@ import {
   payModeSchema,
   questionSchema,
   ratingSchema,
+  rescheduleSchema,
   searchSchema,
 } from '../lib/validation';
 import { depsOf, orderIdParam, parseBody, parseQuery } from './parse';
@@ -66,6 +60,8 @@ const actions: Record<string, Action> = {
   confirm: confirmService,
   dispute: openDispute,
   'second-payment': startSecondPayment,
+  'reschedule-accept': (deps, user, id) => answerReschedule(deps, user, id, true),
+  'reschedule-decline': (deps, user, id) => answerReschedule(deps, user, id, false),
 };
 
 for (const [name, run] of Object.entries(actions)) {
@@ -77,6 +73,15 @@ for (const [name, run] of Object.entries(actions)) {
     return c.json({ order: order ? await orderView(deps.db, order, c.get('user')) : null });
   });
 }
+
+orderRoutes.post('/orders/:id/reschedule', async (c) => {
+  const deps = depsOf(c);
+  const id = orderIdParam(c);
+  const { scheduledAt } = await parseBody(c, rescheduleSchema);
+  await rescheduleOrder(deps, c.get('user'), id, scheduledAt);
+  const order = await loadVisibleOrder(deps.db, c.get('user'), id).catch(() => null);
+  return c.json({ order: order ? await orderView(deps.db, order, c.get('user')) : null });
+});
 
 orderRoutes.post('/orders/:id/pay-mode', async (c) => {
   const deps = depsOf(c);

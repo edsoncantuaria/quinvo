@@ -29,6 +29,9 @@ export const publicUser = (user: User) => ({
   email: user.email,
   role: user.role,
   since: user.createdAt,
+  ...(user.role === 'prestador'
+    ? { oficio: user.oficio ?? '', bio: user.bio ?? '', foto: user.foto ?? null }
+    : {}),
 });
 
 async function startSession(

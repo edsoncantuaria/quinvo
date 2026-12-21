@@ -65,40 +65,64 @@ const amountField = z
   .min(MIN_AMOUNT_CENTS, 'O valor mínimo é R$ 20,00.')
   .max(MAX_AMOUNT_CENTS, 'O valor máximo é R$ 10.000,00.');
 
+const futuro = z
+  .number({
+    required_error: 'Escolha o dia e a hora.',
+    invalid_type_error: 'Escolha o dia e a hora.',
+  })
+  .int()
+  .refine((ms) => ms > Date.now(), 'Escolha um dia e uma hora que ainda não passaram.');
+
+const fotoField = z
+  .string()
+  .max(2_800_000, 'A foto passa de 2 MB. Escolha uma menor.')
+  .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'Use uma foto JPG, PNG ou WebP.')
+  .refine((valor) => {
+    const cabeca = atob(valor.split(',')[1]?.slice(0, 24) ?? '');
+    const bytes = [...cabeca].map((c) => c.charCodeAt(0));
+    const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const webp = cabeca.slice(0, 4) === 'RIFF' && cabeca.slice(8, 12) === 'WEBP';
+    return png || jpg || webp;
+  }, 'Use uma foto JPG, PNG ou WebP.')
+  .nullable()
+  .optional()
+  .transform((valor) => valor ?? null);
+
 export const newOrderSchema = z.object({
   title: text(3, 90, 'O título'),
   detail: text(3, 300, 'Os detalhes'),
   neighborhood: text(3, 60, 'O bairro'),
   address: text(5, 120, 'O endereço'),
-  scheduledAt: z
-    .number({
-      required_error: 'Escolha o dia e a hora.',
-      invalid_type_error: 'Escolha o dia e a hora.',
-    })
-    .int()
-    .refine((ms) => ms > Date.now(), 'Escolha um dia e uma hora que ainda não passaram.'),
+  scheduledAt: futuro,
   amountCents: amountField,
-  photo: z
-    .string()
-    .max(2_800_000, 'A foto passa de 2 MB. Escolha uma menor.')
-    .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'Use uma foto JPG, PNG ou WebP.')
-    .refine((valor) => {
-      const cabeca = atob(valor.split(',')[1]?.slice(0, 24) ?? '');
-      const bytes = [...cabeca].map((c) => c.charCodeAt(0));
-      const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
-      const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-      const webp = cabeca.slice(0, 4) === 'RIFF' && cabeca.slice(8, 12) === 'WEBP';
-      return png || jpg || webp;
-    }, 'Use uma foto JPG, PNG ou WebP.')
-    .nullable()
-    .optional()
-    .transform((valor) => valor ?? null),
+  photo: fotoField,
 });
 
 export const payModeSchema = z
   .object({
     payMode: z.enum(['full', 'half', 'card']),
     installments: z.number().int().min(MIN_INSTALLMENTS).max(MAX_INSTALLMENTS).optional(),
+  })
+  .strict();
+
+export const rescheduleSchema = z.object({ scheduledAt: futuro }).strict();
+
+export const rescheduleAnswerSchema = z.object({ accept: z.boolean() }).strict();
+
+export const perfilSchema = z
+  .object({
+    oficio: z
+      .string({ required_error: 'Escreva o ofício.' })
+      .trim()
+      .min(3, 'O ofício precisa de pelo menos 3 letras.')
+      .max(60, 'O ofício aceita no máximo 60 caracteres.'),
+    bio: z
+      .string()
+      .trim()
+      .max(200, 'A apresentação aceita no máximo 200 caracteres.')
+      .default(''),
+    foto: fotoField,
   })
   .strict();
 

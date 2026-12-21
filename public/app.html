@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1E3A4C">
 <title>Quinvo · Pedidos</title>
 <meta name="description" content="Marketplace de serviços em que a cobrança Pix só nasce quando um prestador aceita.">
 <meta property="og:title" content="Quinvo · Pedidos">
 <meta property="og:description" content="Marketplace de serviços em que a cobrança Pix só nasce quando um prestador aceita.">
 <meta property="og:image" content="img/og.png">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fontes/rethink-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/asap-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/avaliacao.css">
 </head>
 <body class="interno">
-<a class="pular" href="#conteudo">Ir para o pedido</a>
-<main class="app" data-vista="detalhe">
-  <div class="lateral">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="faixa topo-app">
+  <a class="marca" href="index.html"><img src="img/favicon.svg" alt="" width="28" height="28">Quinvo</a>
+  <nav class="palavras topo-nav" aria-label="Seções"><a data-secao="pedidos" href="#/pedidos">Pedidos</a><a data-secao="carteira" href="#/carteira">Carteira</a><a data-secao="conta" href="#/conta">Conta</a></nav>
+  <div class="eu" aria-label="Conta e papel ativo"></div>
+</header>
+<main class="app" data-vista="detalhe" data-trilho="aberto">
+  <div class="lateral" data-trilho="aberto">
     <h1 class="oculto so-lista">Pedidos</h1>
-    <div class="lateral-topo"><a class="marca" href="index.html"><img src="img/favicon.svg" alt="" width="40" height="40">Quinvo</a><a class="botao botao--acao" id="novo-pedido" href="#/novo">Novo pedido</a></div>
-    <div class="eu" aria-label="Conta e papel ativo"></div>
-    <nav class="palavras" aria-label="Seções"><a data-secao="pedidos" href="#/pedidos">Pedidos</a><a data-secao="carteira" href="#/carteira">Carteira</a><a data-secao="conta" href="#/conta">Conta</a></nav>
+    <div class="lateral-topo"><a class="botao botao--acao" id="novo-pedido" href="#/novo">Novo pedido</a><button type="button" class="botao botao--curto botao--trilho" id="alternar-trilho" aria-expanded="true" aria-controls="lista-pedidos"><span data-icone="chevron-down" aria-hidden="true"></span><span class="oculto">Colapsar lista de pedidos</span></button></div>
     <div class="filtros-barra">
       <label class="busca"><span class="oculto">Buscar pedidos</span><input id="busca" type="text" placeholder="Buscar pedidos" autocomplete="off"></label>
       <div class="filtro-selecao" data-selecao>
@@ -35,11 +38,11 @@
       </div>
     </div>
     <div class="filtros-ativos" aria-label="Filtros ativos" hidden></div>
-    <ul class="lista"></ul>
+    <ul class="lista" id="lista-pedidos"></ul>
   </div>
   <div class="palco" id="conteudo" tabindex="-1"></div>
 </main>
-<nav class="palavras barra" aria-label="Seções no celular"><a data-secao="pedidos" href="#/pedidos"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span>Pedidos</span></a><a data-secao="carteira" href="#/carteira"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><path d="M16 14h2"/></svg></span><span>Carteira</span></a><a data-secao="conta" href="#/conta"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span>Conta</span></a></nav>
+<nav class="palavras barra" aria-label="Seções no celular"><a data-secao="pedidos" href="#/pedidos"><span class="ico" aria-hidden="true" data-icone="clipboard-list"></span><span>Pedidos</span></a><a data-secao="carteira" href="#/carteira"><span class="ico" aria-hidden="true" data-icone="wallet"></span><span>Carteira</span></a><a data-secao="conta" href="#/conta"><span class="ico" aria-hidden="true" data-icone="user"></span><span>Conta</span></a></nav>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

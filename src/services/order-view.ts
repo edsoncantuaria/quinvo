@@ -10,6 +10,9 @@ export interface Counterpart {
   name: string;
   role: User['role'];
   since: number;
+  oficio: string | null;
+  bio: string | null;
+  foto: string | null;
   completed: number;
   disputes: number;
   ratings: number;
@@ -48,6 +51,7 @@ export interface OrderView {
   neighborhood: string;
   address: string | null;
   scheduledAt: number;
+  scheduledProposedAt: number | null;
   amountCents: number;
   state: Order['state'];
   payMode: Order['payMode'];
@@ -109,6 +113,9 @@ async function counterpartOf(db: AppDb, order: Order, user: User): Promise<Count
     name: other.name,
     role: other.role,
     since: other.createdAt,
+    oficio: other.oficio,
+    bio: other.bio,
+    foto: other.foto,
     completed: stats?.completed ?? 0,
     disputes: stats?.disputes ?? 0,
     ratings: stats?.ratings ?? 0,
@@ -151,6 +158,11 @@ function capabilities(
     cancel: client && (open || order.state === 'awaiting_payment'),
     reopen: client && order.state === 'expired',
     changePayMode: client && order.state === 'awaiting_payment',
+    reschedule:
+      client &&
+      (open || (confirmed && !order.disputedAt)) &&
+      !order.scheduledProposedAt,
+    rescheduleAnswer: provider && confirmed && Boolean(order.scheduledProposedAt),
     paySecondHalf: client && confirmed && half && !pending,
     markDone: provider && confirmed && !half && !markedDone,
     confirm: client && confirmed && !half && markedDone && !order.disputedAt,
@@ -188,6 +200,7 @@ export async function orderView(db: AppDb, order: Order, user: User): Promise<Or
     neighborhood: order.neighborhood,
     address: knowsAddress ? order.address : null,
     scheduledAt: order.scheduledAt,
+    scheduledProposedAt: order.scheduledProposedAt,
     amountCents: order.amountCents,
     state: order.state,
     payMode: order.payMode,

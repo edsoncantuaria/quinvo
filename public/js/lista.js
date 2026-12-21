@@ -1,6 +1,7 @@
-// Lista lateral de pedidos, com busca, combobox próprio e chips removíveis.
+// Lista lateral de pedidos, com busca, combobox próprio, chips removíveis e tooltip no trilho.
 import { LADOS, ROTULOS, urgencia } from './format.js';
 import { dinheiro, seguro } from './ui.js';
+import { hidratarIcones } from './icones.js';
 import { estado } from './estado.js';
 
 const lista = document.querySelector('.lista');
@@ -21,7 +22,8 @@ function item(pedido) {
   const foto = pedido.photo
     ? `<img class="lista-foto" src="${seguro(pedido.photo)}" alt="">`
     : `<span class="lista-foto lista-sem-foto" aria-hidden="true">${seguro(pedido.title.slice(0, 1).toUpperCase())}</span>`;
-  return `<li><a href="#/pedido/${pedido.id}" ${atual}>${foto}<strong>${seguro(pedido.title)}</strong><b class="quanto">${dinheiro(pedido.amountCents)}</b>
+  const dica = `Pedido ${pedido.id} · ${pedido.title} · ${ROTULOS[pedido.state][0]} · ${dinheiro(pedido.amountCents)}`;
+  return `<li><a href="#/pedido/${pedido.id}" ${atual} data-tooltip="${seguro(dica)}">${foto}<strong>${seguro(pedido.title)}</strong><b class="quanto">${dinheiro(pedido.amountCents)}</b>
     <span class="meta"><i class="lado-${classe}">${lado}</i>${ROTULOS[pedido.state][0]} · ${seguro(pedido.neighborhood)}</span>${aviso ? `<span class="urgente">${aviso}</span>` : ''}</a></li>`;
 }
 
@@ -49,16 +51,17 @@ function sincronizarFiltro() {
   const chips = [];
   if (estado.filtro !== 'todos') {
     chips.push(
-      `<button type="button" class="chip-ativo" data-acao="limpar-filtro" aria-label="Remover filtro ${ROTULOS_FILTRO[estado.filtro]}">${ROTULOS_FILTRO[estado.filtro]} <span aria-hidden="true">×</span></button>`,
+      `<button type="button" class="chip-ativo" data-acao="limpar-filtro" aria-label="Remover filtro ${ROTULOS_FILTRO[estado.filtro]}">${ROTULOS_FILTRO[estado.filtro]} <span aria-hidden="true" data-icone="x"></span></button>`,
     );
   }
   if (estado.termo) {
     chips.push(
-      `<button type="button" class="chip-ativo" data-acao="limpar-termo" aria-label="Limpar busca">“${seguro(estado.termo)}” <span aria-hidden="true">×</span></button>`,
+      `<button type="button" class="chip-ativo" data-acao="limpar-termo" aria-label="Limpar busca">“${seguro(estado.termo)}” <span aria-hidden="true" data-icone="x"></span></button>`,
     );
   }
   ativos.hidden = !chips.length;
   ativos.innerHTML = chips.join('');
+  hidratarIcones(ativos);
 }
 
 export function desenharLista() {

@@ -128,6 +128,80 @@ export async function reopenOrder(deps: Deps, user: User, orderId: number): Prom
     .where(and(eq(orders.id, orderId), eq(orders.state, 'expired')));
 }
 
+/** Remarcação: antes do aceite, quem pediu muda a data direto; depois do pagamento, a proposta precisa do aceite de quem faz. */
+export async function rescheduleOrder(
+  deps: Deps,
+  user: User,
+  orderId: number,
+  scheduledAt: number,
+): Promise<void> {
+  const order = await loadVisibleOrder(deps.db, user, orderId);
+  if (!isClientOf(order, user)) throw new AppError(403, 'Só quem pediu pode remarcar.');
+  if (!['open', 'confirmed'].includes(order.state))
+    throw conflict(
+      'Só dá para remarcar enquanto o pedido está aberto ou confirmado, antes da conclusão.',
+    );
+  if (order.scheduledProposedAt)
+    throw conflict('Já existe uma data proposta, aguardando o prestador aceitar.');
+  if (order.state === 'open') {
+    await deps.db
+      .update(orders)
+      .set({ scheduledAt, scheduledProposedAt: null, scheduledProposedBy: null })
+      .where(eq(orders.id, orderId));
+    await logEvent(deps.db, {
+      kind: 'order_rescheduled',
+      orderId,
+      title: `Data remarcada · pedido ${orderId}`,
+      note: `De ${new Date(order.scheduledAt).toISOString()} para ${new Date(scheduledAt).toISOString()}, sem cobrança aberta`,
+      code: '200',
+    });
+    return;
+  }
+  await deps.db
+    .update(orders)
+    .set({ scheduledProposedAt: scheduledAt, scheduledProposedBy: user.id })
+    .where(eq(orders.id, orderId));
+  await logEvent(deps.db, {
+    kind: 'order_reschedule_proposed',
+    orderId,
+    title: `Remarcação proposta · pedido ${orderId}`,
+    note: `Nova data proposta: ${new Date(scheduledAt).toISOString()}; aguarda aceite do prestador`,
+    code: '200',
+  });
+}
+
+/** Resposta do prestador à proposta de remarcação: aplica ou mantém a data atual. */
+export async function answerReschedule(
+  deps: Deps,
+  user: User,
+  orderId: number,
+  accept: boolean,
+): Promise<void> {
+  const order = await loadVisibleOrder(deps.db, user, orderId);
+  if (user.id !== order.providerId)
+    throw new AppError(403, 'Só o prestador do pedido responde à remarcação.');
+  if (order.state !== 'confirmed' || !order.scheduledProposedAt)
+    throw conflict('Não há remarcação pendente neste pedido.');
+  const nova = order.scheduledProposedAt;
+  await deps.db
+    .update(orders)
+    .set({
+      scheduledAt: accept ? nova : order.scheduledAt,
+      scheduledProposedAt: null,
+      scheduledProposedBy: null,
+    })
+    .where(eq(orders.id, orderId));
+  await logEvent(deps.db, {
+    kind: accept ? 'order_rescheduled' : 'order_reschedule_kept',
+    orderId,
+    title: accept ? `Data remarcada · pedido ${orderId}` : `Data mantida · pedido ${orderId}`,
+    note: accept
+      ? `Prestador aceitou a nova data (${new Date(nova).toISOString()})`
+      : `Prestador manteve a data atual (${new Date(order.scheduledAt).toISOString()})`,
+    code: '200',
+  });
+}
+
 /** Troca a forma de pagamento: a cobrança nova entra no mesmo prazo e só então a antiga sai do provedor. */
 export async function changePayMode(
   deps: Deps,

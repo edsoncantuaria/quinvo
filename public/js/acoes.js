@@ -1,6 +1,6 @@
 // Ações do pedido: cada uma chama a API e pede a tela de volta, já com a animação da junta.
 import { get, post } from './api.js';
-import { abrirGaveta } from './gaveta.js';
+import { abrirGaveta, abrirRemarcar } from './gaveta.js';
 import { estado, nomeDoAmbiente } from './estado.js';
 import { limparBusca, limparFiltro, limparTermo } from './lista.js';
 import { linhasDoRecibo } from './recibo.js';
@@ -42,6 +42,9 @@ export function criarAcoes(ctx) {
     ),
     segunda: emPedido('second-payment', 'Pix da segunda metade gerado.'),
     reabrir: emPedido('reopen', 'Pedido publicado de novo, sem cobrança.'),
+    remarcar: () => abrirRemarcar({ recarregar: ctx.recarregar }),
+    'reschedule-accept': emPedido('reschedule-accept', 'Nova data aceita. O eixo do acordo mostra o dia marcado.'),
+    'reschedule-decline': emPedido('reschedule-decline', 'Data atual mantida.'),
     disputar: comModal(
       {
         titulo: 'Abrir disputa?',

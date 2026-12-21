@@ -18,7 +18,7 @@ export function formularioNovo() {
     <div class="campo" data-datahora><span>Dia e hora</span>
       <div class="datahora">
         <input name="scheduledAt" data-regra="futuro" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa hh:mm" aria-label="Dia e hora">
-        <button type="button" class="datahora-botao" data-calendario-botao aria-label="Abrir calendário" aria-expanded="false"><span class="data-icone" aria-hidden="true"></span></button>
+        <button type="button" class="datahora-botao" data-calendario-botao aria-label="Abrir calendário" aria-expanded="false"><span data-icone="calendar" aria-hidden="true"></span></button>
         <div class="calendario" data-calendario role="dialog" aria-label="Calendário" hidden></div>
       </div>
     </div>
@@ -41,6 +41,19 @@ export function formularioNovo() {
 
 export function novo() {
   return `<div class="palco-in estreito">${cabeca('Novo pedido', 'Publicar não cobra nada.')}<div class="bloco">${formularioNovo()}</div></div>`;
+}
+
+export function formularioRemarcar() {
+  return `<form class="remarca-form" data-form="remarcar">
+    <div class="campo" data-datahora><span>Nova data e hora</span>
+      <div class="datahora">
+        <input name="scheduledAt" data-regra="futuro" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa hh:mm" aria-label="Nova data e hora">
+        <button type="button" class="datahora-botao" data-calendario-botao aria-label="Abrir calendário" aria-expanded="false"><span data-icone="calendar" aria-hidden="true"></span></button>
+        <div class="calendario" data-calendario role="dialog" aria-label="Calendário" hidden></div>
+      </div>
+    </div>
+    <div class="acoes-metade"><button type="submit" class="botao botao--acao botao--cheio">Enviar proposta de nova data</button></div>
+  </form>`;
 }
 
 const vazioBusca = (termo, dica) =>
@@ -83,9 +96,31 @@ export async function carteira(termo = '') {
 export function conta() {
   const { eu } = estado;
   const papel = souCliente() ? 'Cliente' : 'Prestador';
+  const perfil =
+    !souCliente()
+      ? `<section aria-label="Perfil público"><h3 class="secao-titulo">Perfil público</h3><p class="suave">Aparece para o cliente no detalhe do pedido, com o nome e a reputação.</p>
+        <form data-form="perfil">
+          <div class="campo" data-foto><span>Foto</span>
+            <input type="hidden" name="photo" value="${seguro(eu.foto ?? '')}">
+            <input type="file" accept="image/jpeg,image/png,image/webp" class="oculto" tabindex="-1" aria-hidden="true">
+            <div class="foto-campo">
+              <span class="foto-previa" data-foto-previa aria-hidden="true">${eu.foto ? '' : '<span>?</span>'}</span>
+              <div class="foto-acoes">
+                <button type="button" class="botao" data-foto-escolher>${eu.foto ? 'Trocar foto' : 'Escolher foto'}</button>
+                <button type="button" class="link" data-foto-remover ${eu.foto ? '' : 'hidden'}>Remover</button>
+                <small data-foto-nome>JPG, PNG ou WebP, até 2 MB.</small>
+              </div>
+            </div>
+          </div>
+          <label class="campo"><span>Ofício</span><input name="oficio" value="${seguro(eu.oficio ?? '')}" maxlength="60" autocomplete="organization-title" placeholder="Eletricista, pintor, montador…"></label>
+          <label class="campo"><span>Apresentação</span><textarea name="bio" maxlength="200" placeholder="Uma linha sobre como trabalha.">${seguro(eu.bio ?? '')}</textarea></label>
+          <div class="acoes-metade"><button type="submit" class="botao botao--acao">Salvar perfil</button></div>
+        </form></section>`
+      : '';
   return `<div class="palco-in estreito">${cabeca('Conta')}<div class="bloco"><span class="estado estado--neutro">${papel}</span>
     <h2>${seguro(eu.name)}</h2><p class="suave">${seguro(eu.email)}</p>
-    <div class="acoes-metade"><a class="botao botao--acao" href="#/eventos">Eventos de pagamento</a><button type="button" class="link" data-acao="sair">Sair da conta</button></div></div></div>`;
+    ${perfil}
+    <div class="acoes-metade"><a class="botao botao--acao" href="#/eventos">Eventos de pagamento</a><a class="botao" href="/api/account/export" download>Exportar meus dados</a><button type="button" class="link" data-acao="sair">Sair da conta</button></div></div></div>`;
 }
 
 export function linhasEventos(eventos, termo) {

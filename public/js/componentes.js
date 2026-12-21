@@ -214,6 +214,12 @@ function ligarFoto(raiz) {
   const remover = raiz.querySelector('[data-foto-remover]');
   const nome = raiz.querySelector('[data-foto-nome]');
   if (!oculto || !arquivo || !escolher) return;
+  // Foto já salva (perfil do prestador): pré-visualiza o que existe.
+  if (oculto.value) {
+    previa.innerHTML = `<img src="${oculto.value}" alt="">`;
+    escolher.textContent = 'Trocar foto';
+    remover.hidden = false;
+  }
   escolher.addEventListener('click', () => arquivo.click());
   arquivo.addEventListener('change', async () => {
     const f = arquivo.files?.[0];

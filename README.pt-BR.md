@@ -10,14 +10,14 @@
 
 Para quem pede um serviço, para quem o faz e para quem precisa ver esse fluxo funcionando de ponta a ponta.
 
-[Início rápido](#início-rápido) · [O que é](#o-que-é) · [O que valida](#o-que-valida) · [Testes](#como-testar) · [Decisões](#decisões) · [Licença](#licença)
+[Início rápido](#início-rápido) · [O que é](#o-que-é) · [O que valida](#o-que-valida) · [Como testar](#como-testar) · [Decisões](#decisões) · [Licença](#licença)
 
-[English](README.md) · **Português**
+[English](README.md) · **Português** · [Español](README.es.md)
 
 </div>
 
 > [!IMPORTANT]
-> O Quinvo cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Quinvo não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o Roadmap).
+> O Quinvo cobra pelo **Asaas** (produção por padrão). Toda cobrança real precisa de uma conta Asaas sua, do webhook configurado e de SMTP; veja [Configuração](#configuração) e [Deploy](#deploy). O Quinvo não guarda dinheiro de ninguém; a "carteira" é um registro contábil e não substitui autorização regulatória. A subconta do prestador no Asaas hoje é criada só com nome, e-mail, CPF e celular: a produção do Asaas pode exigir mais dados (endereço, renda) e, nesse caso, recusa o primeiro aceite com uma mensagem clara (veja o [Roadmap](#roadmap)).
 
 <p align="center"><img src="docs/screenshots/hero-1440.png" alt="Landing do Quinvo: faixa fina azul-aço no topo, chamada ao lado do painel do acordo com status do pedido, valores retido e liberado e o eixo de seis estações" width="760"></p>
 
@@ -148,6 +148,10 @@ npm run check && npm run format:check && npm test && npm run test:e2e
 | `public`       | HTML, CSS e JS puros (módulos ES)                        | Sem build, sem framework, sem CDN                                    |
 
 Mais detalhes, incluindo o que foi medido, em [docs/decisions.md](docs/decisions.md).
+
+## Stack
+
+Cloudflare Workers, D1, Hono, Zod, Vitest, Playwright; front em HTML/CSS/JS puros (módulos ES, sem build, sem CDN). Notas de arquitetura em [docs/decisions.md](docs/decisions.md); tabela de validação em [O que valida](#o-que-valida).
 
 ## Roadmap
 
